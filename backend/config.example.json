@@ -1,0 +1,9 @@
+{
+  "data_dir": "data",
+  "host": "127.0.0.1",
+  "port": 8765,
+  "tls_cert": null,
+  "tls_key": null,
+  "voice": "Kore",
+  "session_grace_minutes": 30
+}

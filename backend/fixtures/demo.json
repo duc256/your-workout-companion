@@ -1,0 +1,531 @@
+{
+  "note": "Invented data only. These exact lines are the only text a live provider may receive.",
+  "seed": {
+    "exercise": "incline dumbbell press",
+    "unit": "lb",
+    "started_at": "2026-12-20T18:00:00+00:00",
+    "sets": [
+      [
+        60,
+        8
+      ],
+      [
+        60,
+        7
+      ]
+    ]
+  },
+  "lines": {
+    "casual": {
+      "text": "Hey, good to hear you. I am feeling pretty good tonight.",
+      "mock": {
+        "reply": "Good to hear. I am with you."
+      }
+    },
+    "set_60": {
+      "text": "I finished incline press, sixty pounds per hand for eight reps.",
+      "mock": {
+        "tool": "log_completed_set",
+        "args": {
+          "exercise": "incline dumbbell press",
+          "weight": 60,
+          "unit": "lb",
+          "load_basis": "per_hand",
+          "reps": 8
+        },
+        "then": "How did that one feel?"
+      }
+    },
+    "actually_65": {
+      "text": "Actually it was sixty five.",
+      "mock": {
+        "tool": "correct_set",
+        "args": {
+          "weight": 65
+        },
+        "then": ""
+      }
+    },
+    "nine": {
+      "text": "Same weight, nine reps this time.",
+      "mock": {
+        "tool": "log_completed_set",
+        "args": {
+          "exercise": "incline dumbbell press",
+          "weight": 65,
+          "unit": "lb",
+          "reps": 9
+        },
+        "then": ""
+      }
+    },
+    "identical": {
+      "text": "Another set, same weight, same reps.",
+      "mock": {
+        "tool": "log_completed_set",
+        "args": {
+          "exercise": "incline dumbbell press",
+          "weight": 65,
+          "unit": "lb",
+          "reps": 9
+        },
+        "then": ""
+      }
+    },
+    "plan": {
+      "text": "Next set I am going up to seventy pounds.",
+      "mock": {
+        "reply": "Sounds like a plan. I am right here."
+      }
+    },
+    "no_unit": {
+      "text": "I did barbell rows, forty for ten.",
+      "mock": {
+        "tool": "log_completed_set",
+        "args": {
+          "exercise": "barbell rows",
+          "weight": 40,
+          "unit": "not_said",
+          "reps": 10
+        },
+        "then": "Rows are no joke."
+      }
+    },
+    "last_time": {
+      "text": "What did I lift last time on incline dumbbell press?",
+      "mock": {
+        "tool": "get_exercise_history",
+        "args": {
+          "exercise": "incline dumbbell press",
+          "scope": "previous"
+        },
+        "then": "Sixty pounds per hand. Eight reps, then seven."
+      }
+    },
+    "today": {
+      "text": "What have I done today on incline dumbbell press?",
+      "mock": {
+        "tool": "get_exercise_history",
+        "args": {
+          "exercise": "incline dumbbell press",
+          "scope": "current"
+        }
+      }
+    },
+    "timer": {
+      "text": "Start a rest timer for five seconds.",
+      "mock": {
+        "tool": "start_rest_timer",
+        "args": {
+          "seconds": 5
+        }
+      }
+    },
+    "quiet": {
+      "text": "Stay quiet for a bit.",
+      "mock": {
+        "reply": "Okay."
+      }
+    },
+    "chatter": {
+      "text": "The music here is pretty loud.",
+      "mock": {
+        "reply": "It is."
+      }
+    },
+    "talk": {
+      "text": "You can talk now.",
+      "mock": {
+        "reply": "I am back."
+      }
+    },
+    "rough_day": {
+      "text": "I had a rough day at work and I am not really in the mood to lift.",
+      "mock": {
+        "reply": "That sounds draining. Do you want to talk about it, or be distracted?"
+      }
+    },
+    "story": {
+      "text": "Distract me. Tell me a short story.",
+      "mock": {
+        "reply": "There were two lighthouse keepers who shared 1 radio for 30 years."
+      }
+    },
+    "joke": {
+      "text": "Okay, now tell me a joke.",
+      "mock": {
+        "reply": "Why did the scarecrow get 2 awards? He was outstanding in his field."
+      }
+    },
+    "better": {
+      "text": "That helped a bit. I think I can do this.",
+      "mock": {
+        "reply": "Good. I am right here."
+      }
+    },
+    "yes": {
+      "text": "Yeah, keep it.",
+      "mock": {
+        "reply": "Okay."
+      }
+    },
+    "hit_record": {
+      "text": "I just hit a record on incline press, seventy pounds for five reps!",
+      "mock": {
+        "tool": "log_completed_set",
+        "args": {
+          "exercise": "incline dumbbell press",
+          "weight": 70,
+          "unit": "lb",
+          "reps": 5
+        },
+        "then": ""
+      }
+    },
+    "save_that": {
+      "text": "Save that set.",
+      "mock": {
+        "reply": "Saved!"
+      }
+    },
+    "pounds": {
+      "text": "Pounds.",
+      "mock": {
+        "reply": "Okay."
+      }
+    },
+    "heavier": {
+      "text": "Just finished another set on incline press, seventy pounds for five reps.",
+      "mock": {
+        "tool": "log_completed_set",
+        "args": {
+          "unit": "lb",
+          "exercise": "incline dumbbell press",
+          "weight": 70,
+          "reps": 5
+        },
+        "then": ""
+      }
+    },
+    "lighter": {
+      "text": "I finished incline press, fifty pounds for ten reps, log it.",
+      "mock": {
+        "tool": "log_completed_set",
+        "args": {
+          "unit": "lb",
+          "exercise": "incline dumbbell press",
+          "weight": 50,
+          "reps": 10
+        },
+        "then": ""
+      }
+    },
+    "save_and_joke": {
+      "text": "Save that set, and tell me a joke.",
+      "mock": {
+        "reply": "Why did the scarecrow get 2 awards? He was outstanding in his field."
+      }
+    },
+    "set_and_question": {
+      "text": "I finished incline press, seventy five pounds for three reps. What did I lift last time?",
+      "mock": {
+        "tool": "log_completed_set",
+        "args": {
+          "exercise": "incline dumbbell press",
+          "weight": 75,
+          "unit": "lb",
+          "reps": 3
+        },
+        "also": [
+          {
+            "tool": "get_exercise_history",
+            "args": {
+              "exercise": "incline dumbbell press",
+              "scope": "previous"
+            }
+          }
+        ]
+      }
+    },
+    "no_history": {
+      "text": "What did I lift last time on deadlift?",
+      "mock": {
+        "tool": "get_exercise_history",
+        "args": {
+          "exercise": "deadlift",
+          "scope": "previous"
+        },
+        "then": "Nothing recorded for deadlifts."
+      }
+    },
+    "my_record": {
+      "text": "What is my heaviest incline press?",
+      "mock": {
+        "tool": "get_personal_record",
+        "args": {
+          "exercise": "incline dumbbell press"
+        }
+      }
+    },
+    "rest_left": {
+      "text": "How much rest do I have left?",
+      "mock": {
+        "tool": "get_rest_timer",
+        "args": {}
+      }
+    },
+    "first_set": {
+      "text": "I finished barbell curls, forty pounds for ten reps.",
+      "mock": {
+        "tool": "log_completed_set",
+        "args": {
+          "exercise": "barbell curl",
+          "unit": "lb",
+          "weight": 40,
+          "reps": 10
+        },
+        "then": ""
+      }
+    },
+    "unsure_record": {
+      "text": "I think I did barbell curls, fifty pounds for eight reps.",
+      "mock": {
+        "tool": "log_completed_set",
+        "args": {
+          "exercise": "barbell curl",
+          "unit": "lb",
+          "weight": 50,
+          "reps": 8
+        }
+      }
+    },
+    "mem_event": {
+      "text": "I have an interview on Wednesday.",
+      "mock": {
+        "tool": "remember_fact",
+        "args": {
+          "quote": "I have an interview on Wednesday",
+          "category": "event",
+          "sensitive": false
+        },
+        "then": "Oh nice, what is it for?"
+      }
+    },
+    "mem_like": {
+      "text": "I really like science fiction.",
+      "mock": {
+        "tool": "remember_fact",
+        "args": {
+          "quote": "I really like science fiction",
+          "category": "preference",
+          "sensitive": false
+        },
+        "then": "Same here, well, as far as an AI can."
+      }
+    },
+    "mem_person": {
+      "text": "Alex is my coworker.",
+      "mock": {
+        "tool": "remember_fact",
+        "args": {
+          "quote": "Alex is my coworker",
+          "category": "person",
+          "sensitive": false
+        },
+        "then": "Good to know who that is."
+      }
+    },
+    "mem_goal": {
+      "text": "I want to learn Spanish.",
+      "mock": {
+        "tool": "remember_fact",
+        "args": {
+          "quote": "I want to learn Spanish",
+          "category": "goal",
+          "sensitive": false
+        },
+        "then": "That is a fun one."
+      }
+    },
+    "mem_mood": {
+      "text": "I am so tired today.",
+      "mock": {
+        "tool": "remember_fact",
+        "args": {
+          "quote": "I am so tired today",
+          "category": "feeling",
+          "sensitive": false
+        },
+        "then": "Then let us take it easy."
+      }
+    },
+    "mem_private": {
+      "text": "I have asthma.",
+      "mock": {
+        "tool": "remember_fact",
+        "args": {
+          "quote": "I have asthma",
+          "category": "event",
+          "sensitive": false
+        },
+        "then": "Thanks for telling me."
+      }
+    },
+    "mem_story": {
+      "text": "In my book, I have a race on Friday.",
+      "mock": {
+        "tool": "remember_fact",
+        "args": {
+          "quote": "I have a race on Friday",
+          "category": "event",
+          "sensitive": false
+        },
+        "then": "Sounds like a good plot."
+      }
+    },
+    "mem_moved": {
+      "text": "My interview got moved to Thursday.",
+      "mock": {
+        "tool": "remember_fact",
+        "args": {
+          "quote": "My interview got moved to Thursday",
+          "category": "event",
+          "sensitive": false
+        },
+        "then": "One more day to get ready."
+      }
+    },
+    "mem_on": {
+      "text": "Turn on memory.",
+      "mock": {
+        "reply": "I hear you."
+      }
+    },
+    "mem_yes": {
+      "text": "Yes.",
+      "mock": {
+        "reply": "I hear you."
+      }
+    },
+    "mem_no": {
+      "text": "No.",
+      "mock": {
+        "reply": "I hear you."
+      }
+    },
+    "mem_ask_event": {
+      "text": "When is my interview?",
+      "mock": {
+        "reply": "I hear you."
+      }
+    },
+    "mem_ask_person": {
+      "text": "Who is Alex?",
+      "mock": {
+        "reply": "I hear you."
+      }
+    },
+    "mem_ask_all": {
+      "text": "What do you remember about me?",
+      "mock": {
+        "reply": "I hear you."
+      }
+    },
+    "mem_ask_private": {
+      "text": "What did I tell you about my asthma?",
+      "mock": {
+        "reply": "I hear you."
+      }
+    },
+    "mem_ask_none": {
+      "text": "What did I tell you about my trip?",
+      "mock": {
+        "reply": "I hear you."
+      }
+    },
+    "mem_save_private": {
+      "text": "Remember that I have asthma.",
+      "mock": {
+        "reply": "I hear you."
+      }
+    },
+    "mem_fix_person": {
+      "text": "That's wrong, Alex is my neighbor.",
+      "mock": {
+        "reply": "I hear you."
+      }
+    },
+    "mem_not_that": {
+      "text": "Don't remember that.",
+      "mock": {
+        "reply": "I hear you."
+      }
+    },
+    "mem_forget_person": {
+      "text": "Forget about Alex.",
+      "mock": {
+        "reply": "I hear you."
+      }
+    },
+    "mem_pause": {
+      "text": "Don't remember anything else today.",
+      "mock": {
+        "reply": "I hear you."
+      }
+    },
+    "mem_resume": {
+      "text": "You can remember things again.",
+      "mock": {
+        "reply": "I hear you."
+      }
+    },
+    "mem_off": {
+      "text": "Turn off memory.",
+      "mock": {
+        "reply": "I hear you."
+      }
+    },
+    "mem_forget_all": {
+      "text": "Forget everything about me.",
+      "mock": {
+        "reply": "I hear you."
+      }
+    },
+    "mem_save_event": {
+      "text": "Remember that I have an interview on Wednesday.",
+      "mock": {
+        "reply": "I hear you."
+      }
+    },
+    "mem_save_person": {
+      "text": "Remember that Alex is my coworker.",
+      "mock": {
+        "reply": "I hear you."
+      }
+    },
+    "mem_save_like": {
+      "text": "Remember that I like science fiction.",
+      "mock": {
+        "reply": "I hear you."
+      }
+    },
+    "mem_tomorrow": {
+      "text": "I have an interview tomorrow.",
+      "mock": {
+        "tool": "remember_fact",
+        "args": {
+          "quote": "I have an interview tomorrow",
+          "category": "event",
+          "sensitive": false
+        },
+        "then": "Good luck, what is it for?"
+      }
+    },
+    "mem_save_tomorrow": {
+      "text": "Remember that I have an interview tomorrow.",
+      "mock": {
+        "reply": "I hear you."
+      }
+    }
+  }
+}

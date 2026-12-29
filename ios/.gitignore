@@ -1,0 +1,4 @@
+cloud/export/
+build/
+*.xcuserstate
+xcuserdata/

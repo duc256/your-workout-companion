@@ -1,0 +1,1869 @@
+[
+ {
+  "dir": "out",
+  "msg": {
+   "type": "hello",
+   "protocol": 1,
+   "features": [
+    "memory"
+   ]
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "ready",
+   "seq": 1,
+   "protocol": 1,
+   "session_id": "session-1",
+   "resumed": false,
+   "quiet": false,
+   "effort": "normal",
+   "voice": "Kore",
+   "provider": "mock",
+   "mock": true,
+   "voice_available": true,
+   "onboarding": "pending",
+   "sets": [],
+   "running_timers": [],
+   "memory": {
+    "on": true,
+    "followups": false,
+    "count": 0,
+    "paused": false
+   }
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.start",
+   "utterance_id": "utterance-1"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.partial",
+   "utterance_id": "utterance-1",
+   "text": "Hey,"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "utterance.final",
+   "utterance_id": "utterance-1",
+   "text": "Hey, good to hear you. I am feeling pretty good tonight.",
+   "endpoint_wait_ms": 700
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "state",
+   "seq": 2,
+   "quiet": false,
+   "muted": false,
+   "effort": "normal",
+   "thinking": true
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.chunk",
+   "seq": 3,
+   "utterance_id": "utterance-1",
+   "chunk": 1,
+   "sample_rate": 24000,
+   "kind": "casual",
+   "final": false,
+   "mock": true,
+   "pcm_base64": "R29vZCB0byBoZWFyLiBJIGFtIHdpdGggeW91Lg=="
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "turn.done",
+   "seq": 4,
+   "utterance_id": "utterance-1",
+   "outcome": "played",
+   "reason": "",
+   "timing": {
+    "endpoint_wait_ms": 700,
+    "queue_ms": 10,
+    "tool_ms": null,
+    "commit_ms": null,
+    "generation_ms": 10,
+    "verify_ms": null,
+    "first_audio_ms": 10,
+    "model_tool_ms": null,
+    "model_audio_ms": 10,
+    "speech_ms": null,
+    "total_ms": 10,
+    "attempts": 1
+   }
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.start",
+   "utterance_id": "utterance-2"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.partial",
+   "utterance_id": "utterance-2",
+   "text": "I"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "utterance.final",
+   "utterance_id": "utterance-2",
+   "text": "I finished incline press, sixty pounds per hand for eight reps.",
+   "endpoint_wait_ms": 700
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.stop",
+   "seq": 5,
+   "utterance_id": "utterance-1"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "state",
+   "seq": 6,
+   "quiet": false,
+   "muted": false,
+   "effort": "normal",
+   "thinking": true
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.chunk",
+   "seq": 7,
+   "utterance_id": "utterance-2",
+   "chunk": 1,
+   "sample_rate": 24000,
+   "kind": "casual",
+   "final": true,
+   "mock": true,
+   "pcm_base64": "SG93IGRpZCB0aGF0IG9uZSBmZWVsPw=="
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "turn.done",
+   "seq": 8,
+   "utterance_id": "utterance-2",
+   "outcome": "played",
+   "reason": "",
+   "timing": {
+    "endpoint_wait_ms": 700,
+    "queue_ms": 10,
+    "tool_ms": 10,
+    "commit_ms": null,
+    "generation_ms": 10,
+    "verify_ms": 10,
+    "first_audio_ms": 10,
+    "model_tool_ms": 10,
+    "model_audio_ms": 10,
+    "speech_ms": 10,
+    "total_ms": 10,
+    "attempts": 1
+   }
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.start",
+   "utterance_id": "utterance-3"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.partial",
+   "utterance_id": "utterance-3",
+   "text": "Save"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "utterance.final",
+   "utterance_id": "utterance-3",
+   "text": "Save that set.",
+   "endpoint_wait_ms": 700
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.stop",
+   "seq": 9,
+   "utterance_id": "utterance-2"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "record.updated",
+   "seq": 10,
+   "utterance_id": "utterance-3",
+   "sets": [
+    {
+     "set_id": 3,
+     "session_id": "session-1",
+     "exercise": "incline dumbbell press",
+     "weight": 60.0,
+     "unit": "lb",
+     "load_basis": "per_hand",
+     "reps": 8,
+     "set_number": 1,
+     "revision": 1,
+     "performed_at": "2026-12-27T18:00:00.000000+00:00",
+     "record": {
+      "is_record": false,
+      "reason": "does_not_beat_best"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "turn.done",
+   "seq": 11,
+   "utterance_id": "utterance-3",
+   "outcome": "silent",
+   "reason": "",
+   "timing": {
+    "endpoint_wait_ms": 700,
+    "queue_ms": 10,
+    "tool_ms": 10,
+    "commit_ms": 10,
+    "generation_ms": null,
+    "verify_ms": null,
+    "first_audio_ms": null,
+    "model_tool_ms": null,
+    "model_audio_ms": null,
+    "speech_ms": null,
+    "total_ms": 10,
+    "attempts": 0
+   }
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.start",
+   "utterance_id": "utterance-4"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.partial",
+   "utterance_id": "utterance-4",
+   "text": "Actually"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "utterance.final",
+   "utterance_id": "utterance-4",
+   "text": "Actually it was sixty five.",
+   "endpoint_wait_ms": 700
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "state",
+   "seq": 12,
+   "quiet": false,
+   "muted": false,
+   "effort": "normal",
+   "thinking": true
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "record.updated",
+   "seq": 13,
+   "utterance_id": "utterance-4",
+   "sets": [
+    {
+     "set_id": 3,
+     "session_id": "session-1",
+     "exercise": "incline dumbbell press",
+     "weight": 65.0,
+     "unit": "lb",
+     "load_basis": "per_hand",
+     "reps": 8,
+     "set_number": 1,
+     "revision": 2,
+     "performed_at": "2026-12-27T18:00:00.000000+00:00",
+     "record": {
+      "is_record": true,
+      "kind": "heaviest_weight"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "state",
+   "seq": 14,
+   "quiet": false,
+   "muted": false,
+   "effort": "normal",
+   "thinking": false
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "turn.done",
+   "seq": 15,
+   "utterance_id": "utterance-4",
+   "outcome": "silent",
+   "reason": "",
+   "timing": {
+    "endpoint_wait_ms": 700,
+    "queue_ms": 10,
+    "tool_ms": 10,
+    "commit_ms": 10,
+    "generation_ms": 10,
+    "verify_ms": null,
+    "first_audio_ms": null,
+    "model_tool_ms": 10,
+    "model_audio_ms": null,
+    "speech_ms": null,
+    "total_ms": 10,
+    "attempts": 1
+   }
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.start",
+   "utterance_id": "utterance-5"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.partial",
+   "utterance_id": "utterance-5",
+   "text": "Just"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "utterance.final",
+   "utterance_id": "utterance-5",
+   "text": "Just finished another set on incline press, seventy pounds for five reps.",
+   "endpoint_wait_ms": 700
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "state",
+   "seq": 16,
+   "quiet": false,
+   "muted": false,
+   "effort": "normal",
+   "thinking": true
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "record.updated",
+   "seq": 17,
+   "utterance_id": "utterance-5",
+   "sets": [
+    {
+     "set_id": 4,
+     "session_id": "session-1",
+     "exercise": "incline dumbbell press",
+     "weight": 70.0,
+     "unit": "lb",
+     "load_basis": "per_hand",
+     "reps": 5,
+     "set_number": 2,
+     "revision": 1,
+     "performed_at": "2026-12-27T18:00:00.000000+00:00",
+     "record": {
+      "is_record": true,
+      "kind": "heaviest_weight"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "state",
+   "seq": 18,
+   "quiet": false,
+   "muted": false,
+   "effort": "normal",
+   "thinking": false
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "turn.done",
+   "seq": 19,
+   "utterance_id": "utterance-5",
+   "outcome": "silent",
+   "reason": "",
+   "timing": {
+    "endpoint_wait_ms": 700,
+    "queue_ms": 10,
+    "tool_ms": 10,
+    "commit_ms": 10,
+    "generation_ms": 10,
+    "verify_ms": null,
+    "first_audio_ms": null,
+    "model_tool_ms": 10,
+    "model_audio_ms": null,
+    "speech_ms": null,
+    "total_ms": 10,
+    "attempts": 1
+   }
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.start",
+   "utterance_id": "utterance-6"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.partial",
+   "utterance_id": "utterance-6",
+   "text": "I"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "utterance.final",
+   "utterance_id": "utterance-6",
+   "text": "I did barbell rows, forty for ten.",
+   "endpoint_wait_ms": 700
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "state",
+   "seq": 20,
+   "quiet": false,
+   "muted": false,
+   "effort": "normal",
+   "thinking": true
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.chunk",
+   "seq": 21,
+   "utterance_id": "utterance-6",
+   "chunk": 1,
+   "sample_rate": 24000,
+   "kind": "factual",
+   "final": true,
+   "mock": true,
+   "pcm_base64": "UG91bmRzIG9yIGtpbG9ncmFtcz8="
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "screen",
+   "seq": 22,
+   "utterance_id": "utterance-6",
+   "text": "Pounds or kilograms?",
+   "status": "not_saved"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "turn.done",
+   "seq": 23,
+   "utterance_id": "utterance-6",
+   "outcome": "spoken",
+   "reason": "",
+   "timing": {
+    "endpoint_wait_ms": 700,
+    "queue_ms": 10,
+    "tool_ms": 10,
+    "commit_ms": null,
+    "generation_ms": 10,
+    "verify_ms": null,
+    "first_audio_ms": 10,
+    "model_tool_ms": 10,
+    "model_audio_ms": 10,
+    "speech_ms": null,
+    "total_ms": 10,
+    "attempts": 1
+   }
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.start",
+   "utterance_id": "utterance-7"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.partial",
+   "utterance_id": "utterance-7",
+   "text": "Pounds."
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "utterance.final",
+   "utterance_id": "utterance-7",
+   "text": "Pounds.",
+   "endpoint_wait_ms": 700
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.stop",
+   "seq": 24,
+   "utterance_id": "utterance-6"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "record.updated",
+   "seq": 25,
+   "utterance_id": "utterance-7",
+   "sets": [
+    {
+     "set_id": 5,
+     "session_id": "session-1",
+     "exercise": "barbell rows",
+     "weight": 40.0,
+     "unit": "lb",
+     "load_basis": "total",
+     "reps": 10,
+     "set_number": 1,
+     "revision": 1,
+     "performed_at": "2026-12-27T18:00:00.000000+00:00",
+     "record": {
+      "is_record": true,
+      "kind": "first_set"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "turn.done",
+   "seq": 26,
+   "utterance_id": "utterance-7",
+   "outcome": "silent",
+   "reason": "",
+   "timing": {
+    "endpoint_wait_ms": 700,
+    "queue_ms": 10,
+    "tool_ms": 10,
+    "commit_ms": 10,
+    "generation_ms": null,
+    "verify_ms": null,
+    "first_audio_ms": null,
+    "model_tool_ms": null,
+    "model_audio_ms": null,
+    "speech_ms": null,
+    "total_ms": 10,
+    "attempts": 0
+   }
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.start",
+   "utterance_id": "utterance-8"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.partial",
+   "utterance_id": "utterance-8",
+   "text": "What"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "utterance.final",
+   "utterance_id": "utterance-8",
+   "text": "What did I lift last time on incline dumbbell press?",
+   "endpoint_wait_ms": 700
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "state",
+   "seq": 27,
+   "quiet": false,
+   "muted": false,
+   "effort": "normal",
+   "thinking": true
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "screen",
+   "seq": 28,
+   "utterance_id": "utterance-8",
+   "text": "Last time on incline dumbbell press: 60 pounds per hand, 8 and 7 reps.",
+   "status": "history"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.chunk",
+   "seq": 29,
+   "utterance_id": "utterance-8",
+   "chunk": 1,
+   "sample_rate": 24000,
+   "kind": "opener",
+   "final": false,
+   "mock": true,
+   "pcm_base64": "TGV0IG1lIGNoZWNrLg=="
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.chunk",
+   "seq": 30,
+   "utterance_id": "utterance-8",
+   "chunk": 2,
+   "sample_rate": 24000,
+   "kind": "opener",
+   "final": true,
+   "mock": true,
+   "pcm_base64": ""
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.chunk",
+   "seq": 31,
+   "utterance_id": "utterance-8",
+   "chunk": 3,
+   "sample_rate": 24000,
+   "kind": "factual",
+   "final": true,
+   "mock": true,
+   "pcm_base64": "U2l4dHkgcG91bmRzIHBlciBoYW5kLiBFaWdodCByZXBzLCB0aGVuIHNldmVuLg=="
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "turn.done",
+   "seq": 32,
+   "utterance_id": "utterance-8",
+   "outcome": "spoken",
+   "reason": "",
+   "timing": {
+    "endpoint_wait_ms": 700,
+    "queue_ms": 10,
+    "tool_ms": 10,
+    "commit_ms": null,
+    "generation_ms": 10,
+    "verify_ms": 10,
+    "first_audio_ms": 10,
+    "model_tool_ms": 10,
+    "model_audio_ms": 10,
+    "speech_ms": 10,
+    "total_ms": 10,
+    "attempts": 1
+   }
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.start",
+   "utterance_id": "utterance-9"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.partial",
+   "utterance_id": "utterance-9",
+   "text": "Start"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "utterance.final",
+   "utterance_id": "utterance-9",
+   "text": "Start a rest timer for five seconds.",
+   "endpoint_wait_ms": 700
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.stop",
+   "seq": 33,
+   "utterance_id": "utterance-8"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "state",
+   "seq": 34,
+   "quiet": false,
+   "muted": false,
+   "effort": "normal",
+   "thinking": true
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "timer.started",
+   "seq": 35,
+   "utterance_id": "utterance-9",
+   "timer_id": 1,
+   "seconds": 5
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "screen",
+   "seq": 36,
+   "utterance_id": "utterance-9",
+   "text": "Rest timer, 5 seconds.",
+   "status": "saved"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.chunk",
+   "seq": 37,
+   "utterance_id": "utterance-9",
+   "chunk": 1,
+   "sample_rate": 24000,
+   "kind": "factual",
+   "final": true,
+   "mock": true,
+   "pcm_base64": "UmVzdCB0aW1lciwgNSBzZWNvbmRzLg=="
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "turn.done",
+   "seq": 38,
+   "utterance_id": "utterance-9",
+   "outcome": "spoken",
+   "reason": "",
+   "timing": {
+    "endpoint_wait_ms": 700,
+    "queue_ms": 10,
+    "tool_ms": 10,
+    "commit_ms": null,
+    "generation_ms": 10,
+    "verify_ms": 10,
+    "first_audio_ms": 10,
+    "model_tool_ms": 10,
+    "model_audio_ms": 10,
+    "speech_ms": 10,
+    "total_ms": 10,
+    "attempts": 1
+   }
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.start",
+   "utterance_id": "utterance-10"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.partial",
+   "utterance_id": "utterance-10",
+   "text": "Stay"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "utterance.final",
+   "utterance_id": "utterance-10",
+   "text": "Stay quiet for a bit.",
+   "endpoint_wait_ms": 700
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.stop",
+   "seq": 39,
+   "utterance_id": "utterance-9"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "state",
+   "seq": 40,
+   "quiet": true,
+   "muted": false,
+   "effort": "normal"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "screen",
+   "seq": 41,
+   "utterance_id": "utterance-10",
+   "text": "Okay, I will stay quiet.",
+   "status": "state"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.chunk",
+   "seq": 42,
+   "utterance_id": "utterance-10",
+   "chunk": 1,
+   "sample_rate": 24000,
+   "kind": "factual",
+   "final": true,
+   "mock": true,
+   "pcm_base64": "T2theSwgSSB3aWxsIHN0YXkgcXVpZXQu"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "turn.done",
+   "seq": 43,
+   "utterance_id": "utterance-10",
+   "outcome": "spoken",
+   "reason": "",
+   "timing": {
+    "endpoint_wait_ms": 700,
+    "queue_ms": 10,
+    "tool_ms": null,
+    "commit_ms": null,
+    "generation_ms": null,
+    "verify_ms": null,
+    "first_audio_ms": 10,
+    "model_tool_ms": null,
+    "model_audio_ms": null,
+    "speech_ms": null,
+    "total_ms": 10,
+    "attempts": 0
+   }
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.start",
+   "utterance_id": "utterance-11"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.partial",
+   "utterance_id": "utterance-11",
+   "text": "The"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "utterance.final",
+   "utterance_id": "utterance-11",
+   "text": "The music here is pretty loud.",
+   "endpoint_wait_ms": 700
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.stop",
+   "seq": 44,
+   "utterance_id": "utterance-10"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "turn.done",
+   "seq": 45,
+   "utterance_id": "utterance-11",
+   "outcome": "not_addressed",
+   "reason": "",
+   "timing": {
+    "endpoint_wait_ms": 700,
+    "queue_ms": 10,
+    "tool_ms": null,
+    "commit_ms": null,
+    "generation_ms": null,
+    "verify_ms": null,
+    "first_audio_ms": null,
+    "model_tool_ms": null,
+    "model_audio_ms": null,
+    "speech_ms": null,
+    "total_ms": 10,
+    "attempts": 0
+   }
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.start",
+   "utterance_id": "utterance-12"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.partial",
+   "utterance_id": "utterance-12",
+   "text": "You"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "utterance.final",
+   "utterance_id": "utterance-12",
+   "text": "You can talk now.",
+   "endpoint_wait_ms": 700
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "state",
+   "seq": 46,
+   "quiet": false,
+   "muted": false,
+   "effort": "normal"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "screen",
+   "seq": 47,
+   "utterance_id": "utterance-12",
+   "text": "I am back.",
+   "status": "state"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.chunk",
+   "seq": 48,
+   "utterance_id": "utterance-12",
+   "chunk": 1,
+   "sample_rate": 24000,
+   "kind": "factual",
+   "final": true,
+   "mock": true,
+   "pcm_base64": "SSBhbSBiYWNrLg=="
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "turn.done",
+   "seq": 49,
+   "utterance_id": "utterance-12",
+   "outcome": "spoken",
+   "reason": "",
+   "timing": {
+    "endpoint_wait_ms": 700,
+    "queue_ms": 10,
+    "tool_ms": null,
+    "commit_ms": null,
+    "generation_ms": null,
+    "verify_ms": null,
+    "first_audio_ms": 10,
+    "model_tool_ms": null,
+    "model_audio_ms": null,
+    "speech_ms": null,
+    "total_ms": 10,
+    "attempts": 0
+   }
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.start",
+   "utterance_id": "utterance-13"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.partial",
+   "utterance_id": "utterance-13",
+   "text": "I"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "utterance.final",
+   "utterance_id": "utterance-13",
+   "text": "I have an interview on Wednesday.",
+   "endpoint_wait_ms": 700
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.stop",
+   "seq": 50,
+   "utterance_id": "utterance-12"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "state",
+   "seq": 51,
+   "quiet": false,
+   "muted": false,
+   "effort": "normal",
+   "thinking": true
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "memory.updated",
+   "seq": 52,
+   "utterance_id": "utterance-13",
+   "action": "saved",
+   "items": [
+    {
+     "memory_id": 1,
+     "category": "event",
+     "sensitive": false,
+     "revision": 1,
+     "text": "You have an interview on Wednesday, December 30.",
+     "edit_text": "You have an interview on Wednesday, December 30.",
+     "created_at": "2026-12-27T18:00:00.000000+00:00",
+     "updated_at": "2026-12-27T18:00:00.000000+00:00"
+    }
+   ]
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.chunk",
+   "seq": 53,
+   "utterance_id": "utterance-13",
+   "chunk": 1,
+   "sample_rate": 24000,
+   "kind": "casual",
+   "final": false,
+   "mock": true,
+   "pcm_base64": "T2ggbmljZSwgd2hhdCBpcyBpdCBmb3I/"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "turn.done",
+   "seq": 54,
+   "utterance_id": "utterance-13",
+   "outcome": "played",
+   "reason": "",
+   "timing": {
+    "endpoint_wait_ms": 700,
+    "queue_ms": 10,
+    "tool_ms": null,
+    "commit_ms": null,
+    "generation_ms": 10,
+    "verify_ms": null,
+    "first_audio_ms": 10,
+    "model_tool_ms": null,
+    "model_audio_ms": 10,
+    "speech_ms": null,
+    "total_ms": 10,
+    "attempts": 1
+   }
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.start",
+   "utterance_id": "utterance-14"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.partial",
+   "utterance_id": "utterance-14",
+   "text": "Remember"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "utterance.final",
+   "utterance_id": "utterance-14",
+   "text": "Remember that I have asthma.",
+   "endpoint_wait_ms": 700
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.stop",
+   "seq": 55,
+   "utterance_id": "utterance-13"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "memory.updated",
+   "seq": 56,
+   "utterance_id": "utterance-14",
+   "action": "saved",
+   "items": [
+    {
+     "memory_id": 2,
+     "category": "note",
+     "sensitive": true,
+     "revision": 1,
+     "text": null,
+     "edit_text": null,
+     "created_at": "2026-12-27T18:00:00.000000+00:00",
+     "updated_at": "2026-12-27T18:00:00.000000+00:00"
+    }
+   ]
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "turn.done",
+   "seq": 57,
+   "utterance_id": "utterance-14",
+   "outcome": "silent",
+   "reason": "",
+   "timing": {
+    "endpoint_wait_ms": 700,
+    "queue_ms": 10,
+    "tool_ms": null,
+    "commit_ms": null,
+    "generation_ms": null,
+    "verify_ms": null,
+    "first_audio_ms": null,
+    "model_tool_ms": null,
+    "model_audio_ms": null,
+    "speech_ms": null,
+    "total_ms": 10,
+    "attempts": 0
+   }
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.start",
+   "utterance_id": "utterance-15"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.partial",
+   "utterance_id": "utterance-15",
+   "text": "When"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "utterance.final",
+   "utterance_id": "utterance-15",
+   "text": "When is my interview?",
+   "endpoint_wait_ms": 700
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "screen",
+   "seq": 58,
+   "utterance_id": "utterance-15",
+   "text": "You have an interview on Wednesday, December 30.",
+   "status": "memory"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.chunk",
+   "seq": 59,
+   "utterance_id": "utterance-15",
+   "chunk": 1,
+   "sample_rate": 24000,
+   "kind": "opener",
+   "final": false,
+   "mock": true,
+   "pcm_base64": "TGV0IG1lIGNoZWNrLg=="
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.chunk",
+   "seq": 60,
+   "utterance_id": "utterance-15",
+   "chunk": 2,
+   "sample_rate": 24000,
+   "kind": "opener",
+   "final": true,
+   "mock": true,
+   "pcm_base64": ""
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.chunk",
+   "seq": 61,
+   "utterance_id": "utterance-15",
+   "chunk": 3,
+   "sample_rate": 24000,
+   "kind": "factual",
+   "final": true,
+   "mock": true,
+   "pcm_base64": "WW91IGhhdmUgYW4gaW50ZXJ2aWV3IG9uIFdlZG5lc2RheSwgRGVjZW1iZXIgMzAu"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "turn.done",
+   "seq": 62,
+   "utterance_id": "utterance-15",
+   "outcome": "spoken",
+   "reason": "",
+   "timing": {
+    "endpoint_wait_ms": 700,
+    "queue_ms": 10,
+    "tool_ms": null,
+    "commit_ms": null,
+    "generation_ms": 10,
+    "verify_ms": 10,
+    "first_audio_ms": 10,
+    "model_tool_ms": null,
+    "model_audio_ms": 10,
+    "speech_ms": 10,
+    "total_ms": 10,
+    "attempts": 1
+   }
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.start",
+   "utterance_id": "utterance-16"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.partial",
+   "utterance_id": "utterance-16",
+   "text": "Don't"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "utterance.final",
+   "utterance_id": "utterance-16",
+   "text": "Don't remember anything else today.",
+   "endpoint_wait_ms": 700
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.stop",
+   "seq": 63,
+   "utterance_id": "utterance-15"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "memory.state",
+   "seq": 64,
+   "on": true,
+   "followups": false,
+   "count": 2,
+   "paused": true
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "screen",
+   "seq": 65,
+   "utterance_id": "utterance-16",
+   "text": "Okay, I will not keep anything else from this call.",
+   "status": "memory"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.chunk",
+   "seq": 66,
+   "utterance_id": "utterance-16",
+   "chunk": 1,
+   "sample_rate": 24000,
+   "kind": "factual",
+   "final": false,
+   "mock": true,
+   "pcm_base64": "T2theSwgSSB3aWxsIG5vdCBrZWVwIGFueXRoaW5nIGVsc2UgZnJvbSB0aGlzIGNhbGwu"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.chunk",
+   "seq": 67,
+   "utterance_id": "utterance-16",
+   "chunk": 2,
+   "sample_rate": 24000,
+   "kind": "factual",
+   "final": true,
+   "mock": true,
+   "pcm_base64": ""
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "turn.done",
+   "seq": 68,
+   "utterance_id": "utterance-16",
+   "outcome": "spoken",
+   "reason": "",
+   "timing": {
+    "endpoint_wait_ms": 700,
+    "queue_ms": 10,
+    "tool_ms": null,
+    "commit_ms": null,
+    "generation_ms": null,
+    "verify_ms": null,
+    "first_audio_ms": 10,
+    "model_tool_ms": null,
+    "model_audio_ms": null,
+    "speech_ms": null,
+    "total_ms": 10,
+    "attempts": 0
+   }
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.start",
+   "utterance_id": "utterance-17"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.partial",
+   "utterance_id": "utterance-17",
+   "text": "Forget"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "utterance.final",
+   "utterance_id": "utterance-17",
+   "text": "Forget everything about me.",
+   "endpoint_wait_ms": 700
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.stop",
+   "seq": 69,
+   "utterance_id": "utterance-16"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "memory.confirm",
+   "seq": 70,
+   "utterance_id": "utterance-17",
+   "action": "delete_all",
+   "confirm_id": "ticket",
+   "count": 2
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "screen",
+   "seq": 71,
+   "utterance_id": "utterance-17",
+   "text": "Please confirm that on the screen.",
+   "status": "memory"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.chunk",
+   "seq": 72,
+   "utterance_id": "utterance-17",
+   "chunk": 1,
+   "sample_rate": 24000,
+   "kind": "factual",
+   "final": true,
+   "mock": true,
+   "pcm_base64": "UGxlYXNlIGNvbmZpcm0gdGhhdCBvbiB0aGUgc2NyZWVuLg=="
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "turn.done",
+   "seq": 73,
+   "utterance_id": "utterance-17",
+   "outcome": "spoken",
+   "reason": "",
+   "timing": {
+    "endpoint_wait_ms": 700,
+    "queue_ms": 10,
+    "tool_ms": null,
+    "commit_ms": null,
+    "generation_ms": null,
+    "verify_ms": null,
+    "first_audio_ms": 10,
+    "model_tool_ms": null,
+    "model_audio_ms": null,
+    "speech_ms": null,
+    "total_ms": 10,
+    "attempts": 0
+   }
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.start",
+   "utterance_id": "utterance-18"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.partial",
+   "utterance_id": "utterance-18",
+   "text": "Don't"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "utterance.final",
+   "utterance_id": "utterance-18",
+   "text": "Don't remember that.",
+   "endpoint_wait_ms": 700
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.stop",
+   "seq": 74,
+   "utterance_id": "utterance-17"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "screen",
+   "seq": 75,
+   "utterance_id": "utterance-18",
+   "text": "Which one do you mean?",
+   "status": "memory"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.chunk",
+   "seq": 76,
+   "utterance_id": "utterance-18",
+   "chunk": 1,
+   "sample_rate": 24000,
+   "kind": "factual",
+   "final": true,
+   "mock": true,
+   "pcm_base64": "V2hpY2ggb25lIGRvIHlvdSBtZWFuPw=="
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "turn.done",
+   "seq": 77,
+   "utterance_id": "utterance-18",
+   "outcome": "spoken",
+   "reason": "",
+   "timing": {
+    "endpoint_wait_ms": 700,
+    "queue_ms": 10,
+    "tool_ms": null,
+    "commit_ms": null,
+    "generation_ms": null,
+    "verify_ms": null,
+    "first_audio_ms": 10,
+    "model_tool_ms": null,
+    "model_audio_ms": null,
+    "speech_ms": null,
+    "total_ms": 10,
+    "attempts": 0
+   }
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.start",
+   "utterance_id": "utterance-19"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.partial",
+   "utterance_id": "utterance-19",
+   "text": "Turn"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "utterance.final",
+   "utterance_id": "utterance-19",
+   "text": "Turn off memory.",
+   "endpoint_wait_ms": 700
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.stop",
+   "seq": 78,
+   "utterance_id": "utterance-18"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.stop",
+   "seq": 79,
+   "utterance_id": "utterance-15"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "memory.state",
+   "seq": 80,
+   "on": false,
+   "followups": false,
+   "count": 2,
+   "paused": true
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "memory.confirm",
+   "seq": 81,
+   "utterance_id": "utterance-19",
+   "action": "turn_off",
+   "confirm_id": "ticket",
+   "count": 2
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "screen",
+   "seq": 82,
+   "utterance_id": "utterance-19",
+   "text": "Memory is off.",
+   "status": "memory"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.chunk",
+   "seq": 83,
+   "utterance_id": "utterance-19",
+   "chunk": 1,
+   "sample_rate": 24000,
+   "kind": "factual",
+   "final": true,
+   "mock": true,
+   "pcm_base64": "TWVtb3J5IGlzIG9mZi4="
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "turn.done",
+   "seq": 84,
+   "utterance_id": "utterance-19",
+   "outcome": "spoken",
+   "reason": "",
+   "timing": {
+    "endpoint_wait_ms": 700,
+    "queue_ms": 10,
+    "tool_ms": null,
+    "commit_ms": null,
+    "generation_ms": null,
+    "verify_ms": null,
+    "first_audio_ms": 10,
+    "model_tool_ms": null,
+    "model_audio_ms": null,
+    "speech_ms": null,
+    "total_ms": 10,
+    "attempts": 0
+   }
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "timer.expired",
+   "timer_id": 1
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "timer.ended",
+   "seq": 85,
+   "timer_id": 1,
+   "state": "expired"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "screen",
+   "seq": 86,
+   "utterance_id": "timer-1",
+   "text": "Your rest is up.",
+   "status": "reminder"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.chunk",
+   "seq": 87,
+   "utterance_id": "timer-1",
+   "chunk": 1,
+   "sample_rate": 24000,
+   "kind": "factual",
+   "final": true,
+   "mock": true,
+   "pcm_base64": "WW91ciByZXN0IGlzIHVwLg=="
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "turn.done",
+   "seq": 88,
+   "utterance_id": "timer-1",
+   "outcome": "spoken",
+   "reason": "",
+   "timing": {
+    "endpoint_wait_ms": 0,
+    "queue_ms": null,
+    "tool_ms": null,
+    "commit_ms": null,
+    "generation_ms": null,
+    "verify_ms": null,
+    "first_audio_ms": 10,
+    "model_tool_ms": null,
+    "model_audio_ms": null,
+    "speech_ms": null,
+    "total_ms": 10,
+    "attempts": 0
+   }
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "mute.set",
+   "on": true
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "mute.set",
+   "on": false
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "cancel"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "session.end"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "state",
+   "seq": 89,
+   "quiet": false,
+   "muted": true,
+   "effort": "normal"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "state",
+   "seq": 90,
+   "quiet": false,
+   "muted": false,
+   "effort": "normal"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.stop",
+   "seq": 91,
+   "utterance_id": "utterance-19"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.stop",
+   "seq": 92,
+   "utterance_id": "utterance-19"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "session.ended",
+   "seq": 93,
+   "session_id": "session-1"
+  }
+ }
+]

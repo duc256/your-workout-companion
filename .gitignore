@@ -1,0 +1,122 @@
+# Your Workout Companion
+# This file is a safety net, not a guarantee: review `git status` before committing.
+
+# --- Credentials and environment ---
+.env
+.env.*
+!.env.example
+*.env
+secrets/
+secrets.json
+secrets.*.json
+Secrets.xcconfig
+credentials.json
+client_secret*.json
+service-account*.json
+GoogleService-Info.plist
+google-services.json
+.netrc
+.npmrc
+.pypirc
+
+# --- Signing assets ---
+*.p8
+*.p12
+*.pfx
+*.pem
+*.key
+*.cer
+*.crt
+*.der
+*.certSigningRequest
+*.mobileprovision
+*.provisionprofile
+*.keystore
+*.jks
+
+# --- Local databases ---
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.store
+*.store-*
+*.realm
+
+# --- Personal data ---
+/data/
+/private/
+/exports/
+local-data/
+personal-data/
+user-data/
+transcripts/
+recordings/
+
+# --- Audio recordings ---
+# All audio is ignored. To track a reviewed, non-personal asset (e.g. a UI
+# sound), add a specific "!path/to/file" exception below this block.
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.caf
+*.aif
+*.aiff
+*.flac
+*.ogg
+*.opus
+*.webm
+*.pcm
+
+# --- Logs and diagnostics ---
+*.log
+logs/
+*.crash
+*.ips
+*.dmp
+
+# --- Generated output, dependencies and caches ---
+build/
+.build/
+dist/
+out/
+DerivedData/
+xcuserdata/
+*.xcresult
+*.ipa
+*.app/
+*.dSYM/
+*.apk
+*.aab
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.gradle/
+coverage/
+
+# --- Downloaded model weights ---
+*.onnx
+*.gguf
+*.safetensors
+*.pt
+
+# --- Editor, OS and agent-local files ---
+.vs/
+.vscode/
+.idea/
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+.claude/
+*.local.md
+
+# Downloaded build results and screenshots
+artifacts/
