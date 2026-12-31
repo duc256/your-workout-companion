@@ -1,6 +1,6 @@
 # iOS client
 
-SwiftUI client for the backend in `backend/`. No third-party packages, iOS 17.4 or later. Written on Windows, compiled and tested on a cloud Mac and simulator, first used on an iPhone on 2026-12-31 (silent mock voice only). Last build: run 9, with a package for installing; 53 of 55 unit tests passed, 1 failed (fixed since, not built), 1 skipped; the touch tests did not run. Changed since and **not compiled**: the pause rule, a few more gym sentences and the shown reason when gym words are off. Last fully passed build: run 8, 46 unit and 7 touch tests.
+SwiftUI client for the backend in `backend/`. No third-party packages, iOS 17.4 or later. Written on Windows, compiled and tested on a cloud Mac and simulator, first used on an iPhone on 2026-12-31. Last build: run 9, with a package for installing; 53 of 55 unit tests passed, 1 failed (fixed since, not built), 1 skipped; the touch tests did not run. Changed since and **not compiled**: the pause rule, a few more gym sentences and the shown reason when gym words are off. Last fully passed build: run 8, 46 unit and 7 touch tests.
 
 ## Local checks (Windows CMD, from the repository root)
 
@@ -34,4 +34,4 @@ The first three record real server messages (mock voice) as test fixtures, check
 Which voices are female is not known to the server.
 
 ## Needs a real phone
-Done with the silent mock voice (2026-12-31): signing and launch, on-device recognition, pinning. Open: echo from the companion's own voice, the microphone indicator while muted, Bluetooth, lock screen, interruptions, notifications, the 7-day refresh.
+Done on one iPhone with build 9 and offline test voices, confirmed by the owner (2026-12-31): signing and launch, on-device recognition, pinning and a refused wrong certificate, speaker, echo, interruptions, mute, Bluetooth, lock screen, rest notifications, reconnect, VoiceOver, largest text, Reduce Motion. Open: the 7-day refresh, a live voice, real workouts, gym noise.

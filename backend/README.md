@@ -66,7 +66,7 @@ The server refuses any non-loopback address without TLS.
 .venv\Scripts\python -m client.desktop --url https://192.168.1.20:8765 --cacert data\tls\server.crt --code PASTE_THE_CODE
 ```
 
-Use this PC's own address. Windows Firewall may ask to allow it; allow private networks only. An iPhone trusted this certificate on 2026-12-31; that a changed one is refused is tested on the simulator only.
+Use this PC's own address. Windows Firewall may ask to allow it; allow private networks only. An iPhone trusted this certificate and refused another one on 2026-12-31 (seen by the owner).
 
 ## Optional live run (Gemini Live Free, fictional lines only)
 
