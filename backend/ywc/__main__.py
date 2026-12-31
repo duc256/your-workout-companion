@@ -6,7 +6,7 @@ import json
 import pathlib
 import sys
 
-from . import auth, fixtures, operations
+from . import auth, fixtures, operations, private
 from . import db as database
 
 ROOT = pathlib.Path(__file__).parent.parent
@@ -45,7 +45,7 @@ def parser():
     top.add_argument("--config")
     top.add_argument("--data-dir", dest="data_dir")
     commands = top.add_subparsers(dest="command", required=True)
-    commands.add_parser("init", help="create or update the database")
+    commands.add_parser("init", help="create or update the database").add_argument("--real", action="store_true", help="a new, empty folder for real workouts: local logger only")
     pair = commands.add_parser("pair", help="print a one-time code for a device")
     pair.add_argument("--profile", help="existing profile id; default is the only one, or a new one")
     pair.add_argument("--fixture", action="store_true", help="new fictional profile with one earlier session")
@@ -60,11 +60,14 @@ def parser():
     serve.add_argument("--provider", choices=["mock", "gemini"], default="mock")
     serve.add_argument("--confirm-free-tier", action="store_true")
     serve.add_argument("--mock-today", type=datetime.date.fromisoformat, help="mock voice only: pretend it is this date, for demonstrations")
+    serve.add_argument("--show-heard", action="store_true", help="mock voice only: show the recognized words in this window; they are not stored")
+    serve.add_argument("--sound-check", action="store_true", help="mock voice only: play prepared test sounds, to try speaker, Bluetooth and interrupting without a voice service")
+    serve.add_argument("--private", action="store_true", help="refuse to start unless this folder was made for real workouts (init --real)")
     serve.add_argument("--max-connections", type=int, help="live only: refuse to open more than this many in one run")
     return top
 
 
-def build(config, provider, confirm_free_tier=False, max_connections=None, today=None):
+def build(config, provider, confirm_free_tier=False, max_connections=None, today=None, show_heard=False, sound_check=False, memory=True):
     """(app, label). The mock path never imports the Google SDK."""
     from .app import create_app
 
@@ -75,8 +78,14 @@ def build(config, provider, confirm_free_tier=False, max_connections=None, today
         from .providers.mock import MockProvider
 
         script = fixtures.mock_script()
+        if sound_check:
+            from .providers import soundcheck
+
+            clips = soundcheck.load(ROOT / "data" / "sound-check")
+            return (create_app(database_path, lambda voice: soundcheck.SoundCheckProvider(script, clips, show_heard=show_heard), **grace),
+                    f"MOCK voice with SOUND CHECK: {len(clips)} test sounds from this PC, not the companion's voice, nothing sent to Google")
         clock = {"clock": lambda: datetime.datetime.combine(today, datetime.time(12)).astimezone()} if today else {}
-        return create_app(database_path, lambda voice: MockProvider(script), **clock, **grace), "MOCK voice (not speech, nothing sent to Google)"
+        return create_app(database_path, lambda voice: MockProvider(script, show_heard=show_heard), memory_allowed=memory, **clock, **grace), "MOCK voice (not speech, nothing sent to Google)"
     from .providers import gemini
 
     ledger = gemini.Ledger(ROOT / "data" / "live-connections.json", run_cap=max_connections, extra=gemini.APPROVED_EXTRA)  # one count, whatever data folder is used
@@ -100,15 +109,38 @@ def main(argv=None):
         from . import tls
 
         cert, key, fingerprint = tls.generate(data / "tls", args.host)
-        print(f"certificate: {cert}\nprivate key: {key} (keep on this PC)\nSHA-256 fingerprint for pinning: {fingerprint}")
+        print(f"certificate: {cert}\nprivate key: {key} (keep on this PC)\nSHA-256 fingerprint for pinning: {fingerprint}\n"
+              f"the same in groups, for reading or typing: {' '.join(fingerprint[i:i + 4] for i in range(0, 64, 4))}")
         return 0
+    try:
+        if args.command == "init" and args.real:
+            private.make(data)
+    except RuntimeError as error:
+        print(f"BLOCKED: {error}", file=sys.stderr)
+        return 2
+    real = private.is_private(data)
+    if args.command == "serve" and args.private and not real:
+        print("BLOCKED: this folder was not made for real workouts (see init --real)", file=sys.stderr)
+        return 2
     version = database.migrate(data / "companion.db")
     if args.command == "serve":
         if not is_loopback(config["host"]) and not (config["tls_cert"] and config["tls_key"]):
             print("refusing to listen beyond this PC without TLS: pass --tls-cert and --tls-key (see certs)", file=sys.stderr)
             return 2
+        if args.sound_check and args.provider != "mock":
+            print("--sound-check is only for the mock voice", file=sys.stderr)
+            return 2
+        if real:
+            db = database.connect(data / "companion.db")
+            unsafe = private.why_not(args, db)
+            db.close()
+            if unsafe:
+                print(f"BLOCKED: this folder is for real workouts: {unsafe}", file=sys.stderr)
+                return 2
+            private.lock_network(config["host"])
         try:
-            app, label = build(config, args.provider, args.confirm_free_tier, args.max_connections, args.mock_today)
+            app, label = build(config, args.provider, args.confirm_free_tier, args.max_connections, args.mock_today, args.show_heard, args.sound_check, memory=not real)
+            label += "\nPRIVATE: real workouts. Outgoing connections, shown words and memory are off." if real else ""
         except RuntimeError as error:
             print(f"BLOCKED: {error}", file=sys.stderr)
             return 2
@@ -125,6 +157,9 @@ def main(argv=None):
             print(f"database ready at version {version}: {data / 'companion.db'}")
         elif args.command == "pair":
             profile = args.profile
+            if args.fixture and real:
+                print("BLOCKED: this folder is for real workouts, not for a fictional profile", file=sys.stderr)
+                return 2
             if args.fixture:
                 profile = fixtures.seed(db, config["voice"])
             elif not profile:

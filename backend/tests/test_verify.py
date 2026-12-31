@@ -222,6 +222,18 @@ class Confirm(Case):
                      "Was it 50 pounds, 8 reps on incline press?", "Was it 50 pounds, 8 reps, or 60 pounds?", "Was it 50 pounds, 8 reps? Saved!", "Was it a good set?")
 
 
+class ReadBack(unittest.TestCase):
+    def test_only_the_set_itself_may_be_said(self):
+        item = {"exercise": "incline dumbbell press", "weight": 60, "unit": "lb", "reps": 10, "load_basis": "per_hand"}
+        fact = {"kind": "set", "set": item, "must_name": False, "names": ["incline dumbbell press"], "sentence": "60 pounds per hand, 10 reps."}
+        for heard in ("Sixty pounds per hand, ten reps.", "60 pounds each hand for 10 reps.", "Incline dumbbell press, 60 pounds per hand, 10 reps.", "Inclined dumbbell press, 60 pounds per hand, 10 reps."):
+            self.assertTrue(verify.check(heard, [fact])[0], heard)
+        for heard in ("Sixteen pounds per hand, ten reps.", "Declined dumbbell press, 60 pounds per hand, 10 reps.", "60 pounds, 10 reps.", "60 pounds per hand.", "60 pounds per hand, 12 reps.", "Saved, 60 pounds per hand, 10 reps.", "Logged 60 pounds per hand, 10 reps.",
+                      "A new record, 60 pounds per hand, 10 reps.", "Was it 60 pounds per hand, 10 reps?", "60 kilograms per hand, 10 reps.", "Last time 60 pounds per hand, 10 reps.", ""):
+            self.assertFalse(verify.check(heard, [fact])[0], heard)
+        self.assertFalse(verify.check("60 pounds per hand, 10 reps.", [{**fact, "must_name": True, "sentence": "Incline dumbbell press, 60 pounds per hand, 10 reps."}])[0])
+
+
 class Chat(unittest.TestCase):
     def test_questions_about_the_users_lifting_are_never_streamed(self):
         for said in ("What is my max?", "How heavy did I go?", "Was that my heaviest?", "How did I do last week?", "Am I getting stronger?", "How did my training go?"):

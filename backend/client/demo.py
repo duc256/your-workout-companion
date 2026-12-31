@@ -108,7 +108,7 @@ async def mock_call(server, token, lines, checks, say):
     await say(client, "plan")
     asked = await say(client, "no_unit")
     checks.add("a plan and an unclear set are not saved", len(stored()) == count)
-    checks.add("a first set with a missing unit is asked about, then saved", asked["screen"] == ["Pounds or kilograms?"] and silent(await say(client, "pounds"))
+    checks.add("a first set with a missing unit is asked about, then saved", asked["screen"] == ["Pounds or kilograms?"] and "40 pounds, 10 reps." in (await say(client, "pounds"))["audio"].decode(errors="ignore")
                and len(stored()) == count + 1, asked)
     count = len(stored())
     last = await say(client, "last_time")

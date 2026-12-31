@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# macOS only. Unsigned device compile, simulator tests against a local mock backend, screenshots.
+# macOS only. Unsigned device compile and package, simulator tests against a local mock backend, screenshots.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT="$PWD/out"
@@ -10,8 +10,12 @@ xcodebuild -version
 echo "== unsigned device compile"
 xcodebuild -project "$PROJECT" -scheme WorkoutCompanion -configuration Release -sdk iphoneos \
   -destination 'generic/platform=iOS' -derivedDataPath "$OUT/dd-device" \
+  CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER:-0}" \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > "$OUT/device.log" 2>&1 \
   || { grep -E "error:" "$OUT/device.log" | head -40; exit 1; }
+
+echo "== unsigned package from that compile"
+bash scripts/package.sh "$OUT/dd-device/Build/Products/Release-iphoneos/WorkoutCompanion.app" "$OUT/ipa"
 
 echo "== backend with the mock voice"
 python3 -m venv "$OUT/venv"
@@ -37,7 +41,7 @@ CODE=$(cd backend && "$PY" -m ywc --data-dir "$DATA" pair --fixture | sed -n 's/
 TEST_RUNNER_YWC_URL=https://127.0.0.1:8765 TEST_RUNNER_YWC_FINGERPRINT="$FINGERPRINT" TEST_RUNNER_YWC_CODE="$CODE" \
 xcodebuild -project "$PROJECT" -scheme WorkoutCompanion -destination "id=$DEVICE" -derivedDataPath "$OUT/dd-sim" test-without-building \
   > "$OUT/test.log" 2>&1 || { grep -E "error:|failed" "$OUT/test.log" | head -60; exit 1; }
-grep -E "Executed [0-9]+ tests|skipped" "$OUT/test.log" | tail -5
+grep -E "Executed [0-9]+ tests|skipped|GYM WORDS" "$OUT/test.log" | tail -5
 
 echo "== touch tests on sample screens"
 TOUCH=0
@@ -57,7 +61,7 @@ capture() { # screen, file name
   sleep 3
   xcrun simctl io "$DEVICE" screenshot "$OUT/$2.png" >/dev/null
 }
-for screen in setup preferences home menu call call-idle call-speaking call-muted call-reconnect call-memory memory memory-off; do
+for screen in setup preferences home menu call call-idle call-speaking call-muted call-reconnect call-memory call-recognized memory memory-off; do
   capture "$screen" "$screen"
 done
 xcrun simctl ui "$DEVICE" content_size accessibility-large

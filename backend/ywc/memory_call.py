@@ -3,6 +3,8 @@
 The app understands requests about the memory itself, without the model. The model may only propose a fact (memory.py
 decides) and read out checked sentences.
 """
+import re
+
 from . import memory_speech as speech
 from . import memory_text as reading
 from . import sentences as phrases
@@ -350,7 +352,8 @@ class CallMemory:
             return await self.gone(item)
         for i in items:
             dates = reading.words(self.store.text(i))
-            self.context[i["id"]] = {w for w in (*reading.terms(i["fact"]), *dates) if w in reading.terms(i["fact"]) or w in _DATES or w[0].isdigit()}
+            own = set(reading.terms(i["fact"]))
+            self.context[i["id"]] = own | {w for w in dates if w in _DATES} | {_DAY + w for w in dates if w[0].isdigit() and w not in own}
         self.played[item.id] = set(item.memory)
         await call._converse(item, RECALL + sentence)
         await call._release(item)
@@ -365,7 +368,8 @@ class CallMemory:
         text = " ".join(spoken)
         heard = set(reading.words(text))
         private = (set().union(*self.context.values()) | _DATES) - self.said if self.context else set()  # any day nobody named could be a wrong one
-        return reading.claims_memory(text) or bool(heard & private)
+        days = {w[len(_DAY):] for w in private if w.startswith(_DAY)} - self.said
+        return reading.claims_memory(text) or bool(heard & private) or any(_may_be_a_date(text, day) for day in days)
 
     def hint(self, item):
         """A like or dislike may shape a story or joke. It is passed on as a wish for this reply, not as a fact about the user."""
@@ -408,3 +412,17 @@ class CallMemory:
 
 
 _DATES = set(reading.WEEKDAYS) | set(reading.MONTHS)
+_DAY = "day:"  # marks the day number of a memory's date, so that it is not taken for any number
+_LEADS_TO_A_DATE = {"the", "on", "by", "until", "till", "since", "before", "after", "from", "of", "is", "was", "for", "this", "next", "last"} | _DATES
+_NOT_COUNTED = {"st", "nd", "rd", "th", "of", "at", "in", "on", "for", "and", "or", "is", "was", "to", "if", "then", "so", "but", "o'clock", "am", "pm", "this", "next", "it", "i", "you", "we"} | _DATES
+
+
+def _may_be_a_date(text, day):
+    """Every use of the number counts as the memory's date, except one that plainly counts things: "a robot with 1 radio"."""
+    for sentence in re.split(r"[.!?,;:]+(?!\d)", text):
+        said = reading.words(sentence)
+        for i, word in enumerate(said):
+            after = said[i + 1] if i + 1 < len(said) else ""
+            if word == day and (not after.isalpha() or after in _NOT_COUNTED or i and said[i - 1] in _LEADS_TO_A_DATE):
+                return True
+    return False

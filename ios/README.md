@@ -1,6 +1,6 @@
 # iOS client
 
-SwiftUI client for the backend in `backend/`. No third-party packages, iOS 17.4 or later. Written on Windows, compiled and tested on a cloud Mac and simulator, **never run on a phone**. Last build: run 7, 46 of 46 unit tests and 7 of 7 touch tests.
+SwiftUI client for the backend in `backend/`. No third-party packages, iOS 17.4 or later. Written on Windows, compiled and tested on a cloud Mac and simulator, first used on an iPhone on 2026-12-31 (silent mock voice only). Last build: run 9, with a package for installing; 53 of 55 unit tests passed, 1 failed (fixed since, not built), 1 skipped; the touch tests did not run. Changed since and **not compiled**: the pause rule, a few more gym sentences and the shown reason when gym words are off. Last fully passed build: run 8, 46 unit and 7 touch tests.
 
 ## Local checks (Windows CMD, from the repository root)
 
@@ -10,7 +10,9 @@ backend\.venv\Scripts\python ios\tools\check_contract.py
 backend\.venv\Scripts\python ios\tools\export_cloud.py
 ```
 
-They record real server messages (mock voice) as test fixtures, check the Swift source against the contract, and build the upload folder `ios\cloud\export` without uploading it. None of them compiles Swift.
+After a cloud build, `ios\tools\inspect_ipa.py FILE` checks the downloaded unsigned package (`cloud\package.sh` makes it).
+
+The first three record real server messages (mock voice) as test fixtures, check the Swift source against the contract, and build the upload folder `ios\cloud\export` without uploading it. None of them compiles Swift.
 
 ## Layout
 `WorkoutCompanion\App` source, `WorkoutCompanion\Tests` XCTest, `WorkoutCompanion\UITests` real taps on sample screens, `tools\make_project.py` writes the Xcode project, `cloud\` the manual CI workflow.
@@ -18,8 +20,9 @@ They record real server messages (mock voice) as test fixtures, check the Swift 
 ## Behavior worth knowing
 - Recognized speech is sent only when the server reports the mock voice. A live voice gets no real speech.
 - On-device recognition is required; without it the app does not listen.
+- `GymWords.swift` teaches the phone's recognizer general gym sentences (Apple's custom language model, made on the phone, in the caches folder). Change `GymPhrases.version` when the sentences change. Nothing depends on it.
 - A debug build has a "Test line" field as synthetic input. Release builds do not.
-- Screens in `-previewScreen setup|preferences|home|menu|call|call-idle|call-speaking|call-muted|call-reconnect|call-memory|call-confirm|memory|memory-off` show labelled sample data, for screenshots. The look was compiled and captured on a cloud simulator.
+- Screens in `-previewScreen setup|preferences|home|menu|call|call-idle|call-speaking|call-muted|call-reconnect|call-memory|call-recognized|call-confirm|memory|memory-off` show labelled sample data, for screenshots. The look was compiled and captured on a cloud simulator.
 
 ## Recovery
 - **Timers:** the phone counts by itself with a monotonic clock. After it was closed, the server says how much is left. A replaced timer is ended by the server.
@@ -30,5 +33,5 @@ They record real server messages (mock voice) as test fixtures, check the Swift 
 
 Which voices are female is not known to the server.
 
-## Needs a real phone (BLOCKED)
-Signing and launch, on-device recognition, echo from the companion's own voice, the microphone indicator while muted, Bluetooth, lock screen, interruptions, notifications, certificate pinning against the home server. The order is in `docs/device-checklist.md`.
+## Needs a real phone
+Done with the silent mock voice (2026-12-31): signing and launch, on-device recognition, pinning. Open: echo from the companion's own voice, the microphone indicator while muted, Bluetooth, lock screen, interruptions, notifications, the 7-day refresh.

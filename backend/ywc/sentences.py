@@ -13,11 +13,13 @@ QUIET_ON = "Okay, I will stay quiet."
 QUIET_OFF = "I am back."
 BASIS_QUESTION = "Is that per side or total?"
 NOT_CAUGHT = "I did not catch that set. Can you say it again?"
+LEFT_IT = "Okay, I left it as it is."
+CHANGED_SINCE = "That set has changed. Please say it again."
 SAVE_FAILED = "That did not save. Please say it again."
 ALREADY_SAVED = "That set is already saved."
 IS_SAVED = {"saved": "Yes, that set is saved.", "unsaved": "No, that set is not saved.", None: "You have not told me about a set yet."}
-_ERRORS = {"unit_missing": "Pounds or kilograms?", "basis_not_said": BASIS_QUESTION, "basis_unknown": "I can not tell yet. Is that per side or total?",
-           "exercise_missing": "Which exercise was it?", "which_set": "Which set do you mean?", "unknown_set": "Which set do you mean?",
+_ERRORS = {"unit_missing": "Pounds or kilograms?", "basis_not_said": BASIS_QUESTION, "basis_unknown": "I cannot tell yet. Is that per side or total?",
+           "exercise_missing": "Which exercise was it?", "reps_missing": "How many reps?", "weight_missing": "What weight?", "left": LEFT_IT, "weight_or_none": "What weight, or no weight?", "changed_since": CHANGED_SINCE, "details_missing": "What weight, and how many reps?", "which_set": "Which set do you mean?", "unknown_set": "Which set do you mean?",
            "nothing_to_save": "Which set do you mean?", "nothing_to_change": "What should it be instead?", "save_failed": SAVE_FAILED,
            "unsure_change": "You were not sure, so I left it. What should it be?", "bad_seconds": "How long should the timer be?"}
 INTRO = "Hey, I am your AI workout companion. What should I call you? You can skip this."
@@ -47,6 +49,55 @@ _MEMORY = (MEMORY_OFF, MEMORY_ON, MEMORY_CONSENT, MEMORY_PAUSED, MEMORY_PAUSED_N
            MEMORY_AGAIN, MEMORY_SECRET, MEMORY_CONFIRM, MEMORY_FIX)
 # Prepared and checked once, so they can be said at once and cost no generation.
 FIXED = tuple(dict.fromkeys((*EFFORT_REPLY.values(), LOOKUP, TIMER_DONE, QUIET_ON, QUIET_OFF, NOT_CAUGHT, *IS_SAVED.values(), *_ERRORS.values(), *_ABOUT_YOU, *_MEMORY)))
+
+
+def alike(meant, unit):
+    return f"Did you mean {meant:g} {_UNIT.get(unit, unit or '')}".rstrip() + "?"
+
+
+def which_rename(item):
+    """Before the exercise of a saved set is changed and it could be another set."""
+    return f"Do you mean {item['exercise']}, {one_set(item, item['exercise'])}?"
+
+
+def basis_for(item):
+    """The number stays as it was said; only the user knows how it counts for the other exercise."""
+    return f"Is {_weight(item)} {'per hand' if 'dumbbell' in item['exercise'] else 'per side'} or total?"
+
+
+def already_on(exercise):
+    return f"That set is already {exercise}."
+
+
+def same_value(same):
+    """A correction to the value it already has: tell which value that is."""
+    return f"I have {one_set({'weight': None, 'reps': None, **same})}. What should it be?"
+
+
+def now_on(exercise):
+    """Shown, not said, so that the user sees at once that a new exercise was understood."""
+    return f"Exercise: {exercise}"
+
+
+def recognized(item):
+    """The screen's text for a set that is understood and not saved."""
+    text = f"{item['exercise']}, {_times(item)}{one_set(item, item['exercise'])}."
+    return text[0].upper() + text[1:]
+
+
+def read_back(item, name_it):
+    """Said once after something unclear was cleared up. Only the facts: whether it is saved is on the screen."""
+    return recognized(item) if name_it else f"{_times(item)}{one_set(item, item['exercise'])}."
+
+
+def _times(item):
+    return f"{item['count']} sets of " if item.get("count", 1) > 1 else ""
+
+
+def unclear_exercise(guess):
+    return f"Was that {guess}?"
+
+
 _UNIT = {"lb": "pounds", "kg": "kilograms"}
 
 
@@ -85,6 +136,11 @@ def set_list(items, exercise=None):
         parts.append(f"{weight}, {_reps([i['reps'] for i in group])}" if weight and has_reps
                      else ", then ".join(one_set(i, exercise) for i in group))
     return ", then ".join(parts)
+
+
+def new_exercise(name):
+    """The name is only used after a yes."""
+    return f"New exercise, {name}?"
 
 
 def error(code):

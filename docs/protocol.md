@@ -44,7 +44,7 @@ Server to client; every message has `type`, and an increasing `seq` except error
 | `ready` | `protocol, session_id, resumed, quiet, effort, voice, provider, mock, voice_available, onboarding, sets, running_timers, memory?` |
 | `audio.chunk` | `utterance_id, chunk, sample_rate 24000, kind (opener, factual, casual), final, mock, pcm_base64` (PCM16 mono) |
 | `audio.stop` | `utterance_id`: flush it |
-| `screen` | `utterance_id, text, status (saved, not_saved, question, history, memory, withheld, state, reminder, error)` |
+| `screen` | `utterance_id, text, status (saved, not_saved, question, history, memory, withheld, state, reminder, error), recognized?` (true: the text is a set that was understood and is not saved; the status stays `not_saved` for older apps) |
 | `record.updated` | `utterance_id, sets[]` (authoritative, sent only after the commit), `replayed?` (true on a repeat after a reconnect: update the list, show no new card) |
 | `turn.done` | `utterance_id, outcome, reason, timing` |
 | `timer.started` / `timer.ended` | `timer_id, seconds` / `state` |
@@ -69,11 +69,14 @@ Outcomes: `silent` (handled, nothing to say), `spoken, played, withheld, cut, ca
 - The profile also returns `voices` and `default_voice`. In `PATCH`, null clears `preferred_unit` and `preferred_name`; for other fields it still means no change.
 - Requests over 16 KB, or without a length, get 413.
 
+## Sound check
+`ready.mock` is true and `provider` is `sound-check`, so the app may listen. `audio.chunk.mock` is per clip: false means real test sound to play, true means words as bytes. `turn.done` with `not_addressed` also covers the companion's own words coming back through the microphone.
+
 ## Client duties
 - One new `utterance_id` per utterance; reuse it only to resend after a drop. On the same connection a repeat is ignored; after reconnecting it returns the stored result without writing.
 - Play chunks in order; drop an utterance's audio after `audio.stop`; ignore `seq` from an old connection. A timer announcement can arrive during another reply: queue it.
 - Own the countdown with a monotonic clock. Send `timer.expired` when it ends (again after reconnect if needed; it is announced once).
-- A saved, corrected or record set is shown as a card from `record.updated`; there is no spoken confirmation and no `screen` text for it. A `not_saved` or `question` text ends with the next `record.updated`, or with the `turn.done` of a later utterance the server heard: a question waits for one utterance only.
+- A saved, corrected or record set is shown as a card from `record.updated`; there is no spoken confirmation of saving and no `screen` text for it. After a clarification the set's facts are read back once as `factual` audio. A `not_saved` or `question` text ends with the next `record.updated`, or with the `turn.done` of a later utterance the server heard: a question waits for one utterance only.
 - A new utterance replaces the reply before it. Only a set still being recorded is finished first.
 - Mute stops capture only; output continues. Quiet is ended only by the user.
 - A redelivered `utterance.final` needs no new `speech.start`.

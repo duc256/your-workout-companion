@@ -1,3 +1,4 @@
+import Speech
 import XCTest
 @testable import WorkoutCompanion
 
@@ -9,6 +10,13 @@ final class TurnDetectorTests: XCTestCase {
         XCTAssertEqual(SpeechRules.completeness("What did I lift last time?"), .question)
         XCTAssertEqual(SpeechRules.completeness("Same weight, nine reps this time."), .unsure)
         XCTAssertEqual(SpeechRules.completeness("and then"), .unfinished)
+        for short in ["Save that set.", "log it", "Log it for me", "Same weight", "Save that", "Actually it was sixty five.", "Actually it was 65", "10 reps", "ten", "No, 60 pounds", "Pounds", "per hand", "yes", "No."] {
+            XCTAssertEqual(SpeechRules.completeness(short), .complete, short)
+        }
+        for open in ["Actually it was", "save that and", "I finished incline press 60 pounds", "yes and"] {
+            XCTAssertEqual(SpeechRules.completeness(open), .unfinished, open)
+        }
+        XCTAssertEqual(SpeechRules.completeness("Yes I had a long day"), .unsure)
         XCTAssertEqual(SpeechRules.tokens("Sixty-five by eight"), ["65", "by", "8"])
     }
 
@@ -99,6 +107,21 @@ final class PlaybackQueueTests: XCTestCase {
         queue.reset()
         XCTAssertNotNil(queue.accept(chunk("a", 1)))
     }
+
+    func testANewRouteKeepsTheReplyAndAnInterruptionDropsIt() throws {
+        var queue = PlaybackQueue()
+        let first = try XCTUnwrap(queue.accept(chunk("a", 1)))
+        _ = queue.accept(chunk("a", 2))
+        let again = queue.renumber()
+        XCTAssertEqual(again.map(\.utteranceID), ["a", "a"])
+        queue.played(first.id)
+        XCTAssertEqual(queue.items.count, 2, "the flushed buffers' completions change nothing")
+        XCTAssertNotNil(queue.accept(chunk("a", 3)), "the rest of the reply still comes")
+        queue.stopAll()
+        XCTAssertTrue(queue.items.isEmpty)
+        XCTAssertNil(queue.accept(chunk("a", 4)), "the rest of an interrupted reply")
+        XCTAssertNotNil(queue.accept(chunk("b", 1)), "the next reply")
+    }
 }
 
 final class TrustAndRecognitionTests: XCTestCase {
@@ -119,6 +142,72 @@ final class TrustAndRecognitionTests: XCTestCase {
         XCTAssertEqual(RecognitionProblem.check(speechAllowed: true, microphoneAllowed: true, hasRecognizer: true, onDevice: false, available: true), .noOnDeviceSupport)
         XCTAssertEqual(RecognitionProblem.check(speechAllowed: true, microphoneAllowed: false, hasRecognizer: true, onDevice: true, available: true), .microphoneDenied)
         XCTAssertTrue(OnDeviceRecognizer.makeRequest().requiresOnDeviceRecognition)
+    }
+
+    func testRecognitionIsToldWhichWordsToExpect() {
+        let words = OnDeviceRecognizer.makeRequest().contextualStrings
+        XCTAssertTrue(words.contains("log it") && words.contains("save that") && words.contains("reps"))
+        XCTAssertLessThanOrEqual(words.count, 100)
+        XCTAssertEqual(Set(words).count, words.count)
+        XCTAssertTrue(words.allSatisfy { $0.split(separator: " ").count <= 2 })
+    }
+}
+
+final class GymWordsTests: XCTestCase {
+    func testSentencesAreSpokenWordsOnceEachAndNotTooMany() {
+        let all = GymPhrases.all()
+        let phrases = Set(all.map { $0.phrase })
+        XCTAssertEqual(phrases.count, all.count)
+        XCTAssertTrue((1000...6000).contains(all.count), "\(all.count)")
+        XCTAssertTrue(all.allSatisfy { $0.count > 0 && $0.phrase == $0.phrase.lowercased() && $0.phrase.rangeOfCharacter(from: .decimalDigits) == nil })
+        for expected in ["log it for me", "moving on to bench press", "i'm doing incline press now", "fifty five pounds for ten reps", "another set eight reps"] {
+            XCTAssertTrue(phrases.contains(expected), expected)
+        }
+    }
+
+    func testNumbersAsSpoken() {
+        XCTAssertEqual([8, 16, 60, 65, 100, 135, 400].map(GymPhrases.words), ["eight", "sixteen", "sixty", "sixty five", "one hundred", "one hundred thirty five", "four hundred"])
+    }
+
+    func testWithoutTheModelListeningIsAsBeforeAndWithItStaysOnThePhone() {
+        XCTAssertNil(OnDeviceRecognizer.makeRequest().customizedLanguageModel)
+        let folder = FileManager.default.temporaryDirectory
+        let request = OnDeviceRecognizer.makeRequest(language: SFSpeechLanguageModel.Configuration(languageModel: folder.appendingPathComponent("m"), vocabulary: nil))
+        XCTAssertNotNil(request.customizedLanguageModel)
+        XCTAssertTrue(request.requiresOnDeviceRecognition)
+    }
+
+    func testAFailureLeavesTheRecognizerWithoutIt() async {
+        struct Broken: Error {}
+        let model = GymLanguageModel()
+        XCTAssertEqual(model.state, .none)
+        let tries = Tries()
+        model.prepare(pause: 0, build: { tries.add(); throw GymLanguageModel.Failed(step: "prepare", cause: Broken()) })
+        for _ in 0..<100 where model.state == .learning { try? await Task.sleep(nanoseconds: 20_000_000) }
+        XCTAssertEqual(model.state, .failed)
+        XCTAssertNil(model.configuration)
+        XCTAssertEqual(tries.count, 2)  // one more try, then listening goes on without it
+        XCTAssertTrue(model.problem?.hasPrefix("prepare: ") == true, model.problem ?? "no reason")
+    }
+
+    private final class Tries: @unchecked Sendable {
+        private let lock = NSLock()
+        private var made = 0
+        func add() { lock.lock(); made += 1; lock.unlock() }
+        var count: Int { lock.lock(); defer { lock.unlock() }; return made }
+    }
+
+    /// Whether a simulator can build it is not known. The log says what happened; the phone decides.
+    func testBuildingIsRecorded() async throws {
+        let model = GymLanguageModel()
+        let started = Date()
+        model.prepare()
+        for _ in 0..<300 where model.state == .learning { try? await Task.sleep(nanoseconds: 200_000_000) }
+        print("GYM WORDS: \(model.state) after \(Int(Date().timeIntervalSince(started))) s, \(GymPhrases.all().count) sentences, \(model.problem ?? "no problem")")
+        try XCTSkipIf(model.state != .ready, "not built here: \(model.problem ?? "no reason")")
+        XCTAssertNotNil(model.configuration)
+        model.giveUp()
+        XCTAssertNil(model.configuration)
     }
 }
 

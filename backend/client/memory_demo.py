@@ -304,7 +304,7 @@ def report(calls, noticed, folder, prefix):
         print(f"\nlisten to every reply: {folder / f'{prefix}.wav'}\ndetails: {folder / f'{prefix}-report.json'}")
 
 
-def main_live(confirmed, rehearse):
+def main_live(confirmed, rehearse, today=None):
     """Two calls, one connection each, with a server restart in between. The second one starts only if the first was clean."""
     checks, calls, noticed = Checks(), [], []
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
@@ -314,7 +314,7 @@ def main_live(confirmed, rehearse):
         db = database.connect(data / "companion.db")
         code = auth.new_code(db, fixtures.seed(db))
         db.close()
-        server = Server(data, [] if rehearse else ["--provider", "gemini", "--max-connections", "1", *(["--confirm-free-tier"] if confirmed else [])])
+        server = Server(data, (["--mock-today", today] if today else []) if rehearse else ["--provider", "gemini", "--max-connections", "1", *(["--confirm-free-tier"] if confirmed else [])])
         try:
             server.start()
             me = Person(server, code)
@@ -347,9 +347,10 @@ def main(argv=None):
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--confirm-free-tier", action="store_true")
     parser.add_argument("--rehearse", action="store_true", help="the live scenario with the mock voice; nothing is sent")
+    parser.add_argument("--today", help="only with --rehearse: pretend it is this date (YYYY-MM-DD), to look for mistakes that depend on the calendar")
     args = parser.parse_args(argv)
     if args.live or args.rehearse:
-        return main_live(args.confirm_free_tier, not args.live)
+        return main_live(args.confirm_free_tier, not args.live, args.today if args.rehearse and not args.live else None)
     checks = Checks()
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
         data = pathlib.Path(temp)

@@ -72,6 +72,12 @@ enum SpeechRules {
             || has(lowered, "\\bnot [\\w ]{1,20}[.!]?$|\\bnext[.!]?$|\\bgoing up to [\\w ]+pounds[.!]?$") {
             return .complete
         }
+        // "I did 65 pounds" is not one of them: the reps usually follow after a breath.
+        // Short commands and answers are over when they are said: "save that", "actually it was 65", "10 reps", "pounds".
+        if has(words.joined(separator: " "), "^(?:(?:please|okay|yeah|yes|no) )?(?:(?:save|log|keep|lock) (?:that|it|this)(?: set| one)?|(?:actually |no |sorry )*(?:it was |make (?:it|that) )?\\d+(?:\\.\\d+)?(?: (?:pounds|lbs|lb|kilos|kilograms|kg|reps))?|(?:actually )?(?:pounds|kilograms|kilos|per (?:side|hand)|total|in total)|same (?:weight|again))(?: please| for me)?$")
+            || has(lowered, "^(?:yes|yeah|yep|no|nope|okay)[.!]?$") {
+            return .complete
+        }
         if has(lowered, "\\b(finished|just did|did a|did three|another set|my \\w+ set)\\b") || !units.isDisjoint(with: words) {
             return hasReps(words) ? .complete : .unfinished
         }

@@ -146,21 +146,37 @@ class Records:
             ids.append(cursor.lastrowid)
         return ids
 
-    def correct_set(self, set_id, weight=None, unit=None, load_basis=None, reps=None):
-        """Call inside a transaction. Returns later sets whose record status changed."""
+    def correct_set(self, set_id, weight=None, unit=None, load_basis=None, reps=None, exercise=None):
+        """Call inside a transaction. Returns later sets whose record status changed, of both exercises if the exercise was wrong.
+
+        The set keeps its id and the time it was done.
+        """
         old = self.row(set_id)
-        if weight is None and unit is None and load_basis is None and reps is None:
+        if weight is None and unit is None and load_basis is None and reps is None and exercise is None:
             raise Rejected("nothing_to_change", "what should it be instead?")
-        later = [r["id"] for r in self.db.execute("SELECT id FROM sets WHERE profile_id=? AND exercise_id=? AND id>? ORDER BY id",
-                                                  (self.profile_id, old["exercise_id"], set_id)).fetchall()]
+        target = self.ensure_exercise(exercise) if exercise is not None else self.find_exercise(old["exercise"])
+        later = [r["id"] for r in self.db.execute("SELECT id FROM sets WHERE profile_id=? AND exercise_id IN (?,?) AND id>? ORDER BY id",
+                                                  (self.profile_id, old["exercise_id"], target["id"], set_id)).fetchall()]
         before = {i: self.personal_record(i)["is_record"] for i in later}
         values = _checked(old["weight"] if weight is None else weight, old["unit"] if unit is None else unit,
                           old["load_basis"] if load_basis is None else load_basis, old["reps"] if reps is None else reps)
         if load_basis is not None:
-            self._learn_basis(self.find_exercise(old["exercise"]), values[3])
-        self.db.execute("UPDATE sets SET weight=?, unit=?, weight_kg=?, load_basis=?, reps=?, revision=revision+1, updated_at=? "
-                        "WHERE id=? AND profile_id=?", (*values, database.now(), set_id, self.profile_id))
+            self._learn_basis(target, values[3])
+        self.db.execute("UPDATE sets SET exercise_id=?, weight=?, unit=?, weight_kg=?, load_basis=?, reps=?, revision=revision+1, updated_at=? "
+                        "WHERE id=? AND profile_id=?", (target["id"], *values, database.now(), set_id, self.profile_id))
+        if target["id"] != old["exercise_id"]:
+            for exercise_id in (old["exercise_id"], target["id"]):
+                self._renumber(old["session_id"], exercise_id, set_id)
         return [self.describe(i) for i in later if self.personal_record(i)["is_record"] != before[i]]
+
+    def _renumber(self, session_id, exercise_id, moved):
+        """A set that changed its exercise leaves a gap in one and joins the other: both are counted again in the order they were done."""
+        rows = self.db.execute("SELECT id, set_number FROM sets WHERE profile_id=? AND session_id=? AND exercise_id=? ORDER BY id",
+                               (self.profile_id, session_id, exercise_id)).fetchall()
+        for number, row in enumerate(rows, 1):
+            if row["set_number"] != number:
+                self.db.execute("UPDATE sets SET set_number=?, revision=revision+?, updated_at=? WHERE id=? AND profile_id=?",
+                                (number, row["id"] != moved, database.now(), row["id"], self.profile_id))
 
     # records -------------------------------------------------------------------
     def personal_record(self, set_id):

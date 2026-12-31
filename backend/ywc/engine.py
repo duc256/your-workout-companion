@@ -26,6 +26,8 @@ from .providers.base import SAMPLE_RATE, SAY
 
 CHUNK_BYTES = SAMPLE_RATE // 5 * 2  # 200 ms
 TURN_TIMEOUT_S = 30.0
+WORD_S = 0.35  # how long a short spoken word takes, about
+ECHO_WORDS, ECHO_AFTER_S = 4, 4.0  # so many of its own words in a row, until so long after they were played, are the phone hearing itself
 RETRY_WITHIN_S = 8.0  # one more try at a refused answer, on the same connection, only while it is still worth hearing
 READS = ("get_exercise_history", "get_personal_record", "get_rest_timer")
 _NEEDS_RESULT = re.compile(r"\b(record\w*|pr|save\w*|log\w*|actually|correct\w*|did i|finished|just did|did a|did three|another set|reps?)\b")
@@ -102,6 +104,7 @@ class Call:
         self.current = None
         self.seen = set()
         self.seq = 0
+        self.aloud = []  # [(utterance id, words, until when they may come back through the microphone)], only for real sound
 
     async def send(self, message_type, **body):
         self.seq += 1
@@ -145,22 +148,33 @@ class Call:
         except Exception:
             return None
 
-    async def audio(self, utterance, pcm, kind, final=True):
+    async def audio(self, utterance, pcm, kind, final=True, words=""):
         if utterance.silenced:
             return
         if utterance.timing["first_audio_ms"] is None:
             utterance.timing["first_audio_ms"] = utterance.since_received()
         utterance.sent_audio = True
+        mock = not self.provider.audible(pcm)
+        if not mock:
+            now = time.monotonic()
+            begins = max([now, *(end - ECHO_AFTER_S for _, _, end in self.aloud)])  # it plays after what is already waiting
+            self.aloud = [a for a in self.aloud if a[2] > now][-5:] + [(utterance.id, rules.canonical(words or utterance.said or utterance.spoken), begins + len(pcm) / (SAMPLE_RATE * 2) + ECHO_AFTER_S)]
         for start in range(0, len(pcm), CHUNK_BYTES):
             utterance.sequence += 1
             await self.send("audio.chunk", utterance_id=utterance.id, chunk=utterance.sequence, sample_rate=SAMPLE_RATE, kind=kind,
-                            final=final and start + CHUNK_BYTES >= len(pcm), mock=self.provider.mock,
+                            final=final and start + CHUNK_BYTES >= len(pcm), mock=mock,
                             pcm_base64=base64.b64encode(pcm[start:start + CHUNK_BYTES]).decode())
+
+    async def _stop(self, uid):
+        """The app drops what is left of this reply, so its words can not come back much later either."""
+        until = time.monotonic() + ECHO_AFTER_S
+        self.aloud = [(who, said, min(end, until) if who == uid else end) for who, said, end in self.aloud]
+        await self.send("audio.stop", utterance_id=uid)
 
     async def _clip(self, utterance, sentence, kind):
         if sentence not in self.clips:
             return False
-        await self.audio(utterance, self.clips[sentence], kind)
+        await self.audio(utterance, self.clips[sentence], kind, words=sentence)
         return True
 
     async def done(self, utterance, outcome, reason=""):
@@ -174,15 +188,30 @@ class Call:
         current = self.current
         if current and current.sent_audio and not current.silenced:
             current.silenced = True
-            await self.send("audio.stop", utterance_id=current.id)
+            await self._stop(current.id)
         elif current and current.id.startswith("followup-") and current.task and not current.task.done():
             current.silenced = True  # nobody asked for it, so the user goes first
             await self._abandon(current)
 
+    def _own_voice(self, text, waited_ms=0):
+        """The phone heard the companion: words in a row that were just played.
+
+        Fewer than four ("total", "10 reps") are also how people answer. They only count as an echo if they began while it was still playing;
+        an open question stays open, so an answer given too early can be said again.
+        """
+        words, now = rules.canonical(text), time.monotonic()
+        began = now - waited_ms / 1000 - WORD_S * len(words)
+        return bool(words) and any((end > now if len(words) >= ECHO_WORDS else began < end - ECHO_AFTER_S) and any(said[i:i + len(words)] == words for i in range(len(said)))
+                                   for _, said, end in self.aloud)
+
     async def utterance(self, uid, text, endpoint_wait_ms=0):
         item = Utterance(uid, text.strip(), endpoint_wait_ms)
+        if getattr(self.provider, "show_heard", False):  # mock voice only, asked for with --show-heard
+            print(f"heard: {item.text}", flush=True)
         if self.muted:
             return await self.done(item, "ignored_muted")
+        if self._own_voice(item.text, endpoint_wait_ms):
+            return await self.done(item, "not_addressed", "the companion's own words")
         if self.live_texts is not None and item.text not in self.live_texts:
             await self.send("error", code="fixture_only", message="live mode sends only reviewed fictional lines", retryable=False)
             return await self.done(item, "rejected")
@@ -221,7 +250,7 @@ class Call:
             await asyncio.wait({waiter, old.task}, timeout=TURN_TIMEOUT_S, return_when=asyncio.FIRST_COMPLETED)
             waiter.cancel()
         if old.sent_audio or not old.handled:
-            await self.send("audio.stop", utterance_id=old.id)
+            await self._stop(old.id)
         old.silenced = True
         earlier = old.after
         await self._abandon(old)
@@ -249,7 +278,7 @@ class Call:
         chain = self._unfinished()
         if chain:
             chain[0].silenced = True
-            await self.send("audio.stop", utterance_id=chain[0].id)
+            await self._stop(chain[0].id)
         for item in chain:
             item.silenced = True
             await self._abandon(item)
@@ -414,7 +443,12 @@ class Call:
         """Answers to the app's own question, "save that" and "did you save that?" need no model."""
         started = time.monotonic()
         result = self.ops.answer_question(item.id, item.text)
-        if result is None and rules.saves_earlier_set(item.text):
+        if result is None:
+            result = self.ops.continue_set(item.id, item.text)
+        moved = self.ops.take_move()
+        if moved:
+            await self.send("screen", utterance_id=item.id, text=phrases.now_on(moved), status="state")
+        if result is None and rules.saves_earlier_set(item.text) and not (rules.save_alias(item.text) and not self.ops.busy_with_a_set()):
             result = self.ops.save_spoken(item.id, item.text)
         if result is None and rules.asks_if_saved(item.text) and not rules.save_request(item.text):
             sentence = phrases.IS_SAVED[self.ops.saved_status()]
@@ -422,6 +456,11 @@ class Call:
             item.handled, item.factual = "asked", True
             if not await self._clip(item, sentence, "factual"):
                 item.facts = [{"kind": "fixed", "sentence": sentence}]
+        if result is None and rules.save_alias(item.text) and not self.ops.busy_with_a_set() and "log" in rules.tokens(item.text):
+            item.handled, item.factual = "asked", True  # "log in" with nothing to log: probably "log it"
+            await self.send("screen", utterance_id=item.id, text=phrases.IS_SAVED[None], status="state")
+            if not await self._clip(item, phrases.IS_SAVED[None], "factual"):
+                item.facts = [{"kind": "fixed", "sentence": phrases.IS_SAVED[None]}]
         if result is not None:
             item.add("tool_ms", started)
             item.local = item.factual = True
@@ -467,7 +506,7 @@ class Call:
                 workout = rules.claims_workout(item.said)
                 if not item.factual and not item.cut and (workout or self.memory and not item.kept and memory_text.claims_memory(item.said)):
                     item.cut = True  # part of it may already have been heard
-                    await self.send("audio.stop", utterance_id=item.id)
+                    await self._stop(item.id)
                     await self.send("screen", utterance_id=item.id, text="Reply stopped: it mentioned workout data." if workout else "Reply stopped: it claimed to remember something.", status="withheld")
 
     # what the app did ------------------------------------------------------------
@@ -547,7 +586,8 @@ class Call:
                 item.facts.append({"kind": "confirm", "sentence": sentence, "set": result["confirm"], "names": self.ops.records.exercise_names()})
                 spoken = True
             else:
-                sentence = phrases.error(code)
+                sentence = phrases.which_rename(result["of"]) if code == "rename_target" else phrases.basis_for(result["of"]) if code == "basis_new" else phrases.ambiguous(result["options"]) if code == "which_exercise" else \
+                    phrases.new_exercise(result["new"]) if code == "exercise_new" else phrases.unclear_exercise(result["guess"]) if result.get("guess") else phrases.alike(result["meant"], result["unit"]) if code == "alike" else phrases.same_value(result["same"]) if code == "same_value" else phrases.error(code)
                 spoken = await self._clip(item, sentence, "factual")
             if not spoken:
                 item.facts.append({"kind": "fixed", "sentence": sentence})
@@ -569,13 +609,15 @@ class Call:
             return await self.send("screen", utterance_id=item.id, text=sentence, status="saved")
         if result.get("candidate"):
             item.handled = item.handled or "kept"
-            return
+            if result.get("understood"):  # the status stays "not_saved" for older apps; newer ones show "Set recognized"
+                await self.send("screen", utterance_id=item.id, text=phrases.recognized(result["understood"]), status="not_saved", recognized=True)
+            return self._read_back(item, result)
         item.wrote = True
         item.handled = item.handled if item.handled == "asked" else "silent"
         if item.timing["commit_ms"] is None:
             item.timing["commit_ms"] = item.since_received()
         if result.get("already"):
-            return await self.send("screen", utterance_id=item.id, text=phrases.ALREADY_SAVED, status="state")
+            return await self.send("screen", utterance_id=item.id, text=phrases.already_on(result["exercise"]) if result.get("exercise") else phrases.ALREADY_SAVED, status="state")
         sets = result["sets"] if "sets" in result else [result["set"], *result["changed"]]
         replayed = {"replayed": True} if result.get("duplicate") else {}  # not news: the client shows no new card
         await self.send("record.updated", utterance_id=item.id, sets=sets, **replayed)
@@ -585,6 +627,17 @@ class Call:
             sentence = phrases.best_guess(result.get("sets") or [result["set"]])
             item.facts.append({"kind": "fixed", "sentence": sentence})
             await self.send("screen", utterance_id=item.id, text=sentence, status="saved")
+        else:
+            self._read_back(item, result)
+
+    def _read_back(self, item, result):
+        """After a clarification the set is said once, held and checked like every fact. Not again for a repeat after a reconnect."""
+        known = result.get("read_back")
+        if not known or result.get("duplicate"):
+            return
+        fact = {"kind": "fixed" if known["set"].get("count", 1) > 1 else "set", "set": known["set"], "must_name": known["name_it"],
+                "names": self.ops.records.exercise_names(), "sentence": phrases.read_back(known["set"], known["name_it"])}
+        item.facts.append(fact)
 
     async def _answer(self, item, name, result):
         names = self.ops.records.exercise_names()
@@ -651,7 +704,7 @@ class Call:
                     return await self.done(item, "spoken", "second try" if attempt else "")
                 if self.live_texts is not None:  # fictional, so safe to show
                     print(f"refused ({reason}): facts {item.spoken!r}, recognizer heard {heard!r}", flush=True)
-            if attempt or item.repeating or item.since_received() > RETRY_WITHIN_S * 1000:
+            if attempt or item.attempts > 1 or item.since_received() > RETRY_WITHIN_S * 1000:
                 break
             await self._repeat(item)
         if self.memory and not self.memory.allowed(item):

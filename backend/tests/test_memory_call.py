@@ -1,7 +1,7 @@
 """Personal memory over the real server and socket, mock voice. Fictional data only."""
 import asyncio
 import json
-import time
+import threading
 from datetime import datetime
 from unittest import mock
 
@@ -239,6 +239,23 @@ class Asking(Memory):
         self.assertEqual((turn["outcome"], turn["audio"]), ("withheld", b""))
         self.assertEqual((await self.say(client, "rough_day"))["outcome"], "played")  # harmless chat still plays
 
+    async def test_an_events_day_number_does_not_silence_a_story_that_only_counts(self):
+        """An interview "on Wednesday" may be the 1st, and any "1" in a story was then taken for it (seen on December 31, 2026)."""
+        for now, day in ((datetime(2026, 12, 31, 18), "6"), (datetime(2026, 12, 28, 18), "30"), (datetime(2027, 8, 30, 18), "1")):
+            self.now = now.astimezone()
+            client = await self.call(token=self.token(fixtures.seed(self.db)))
+            await self.tell(client, "mem_event", "mem_ask_event")
+            context = self.server.providers[-1].sent[-1]
+            self.assertIn(f" {day}.", context)
+            for reply, plays in ((f"The robot had {day} radio and {day} spare wheel.", True), ("Then 3 robots found 12 songs.", True),
+                                 (f"Good luck on the {day}.", False), (f"It is on {day} already.", False), (f"Is it the {day}?", False), (f"So, {day}.", False),
+                                 (f"January {day} radio.", False), ("Good luck in January.", False), ("Good luck on Friday.", False)):
+                with self.subTest((now.day, reply)):
+                    self.server.faults[LINES["better"]["text"]] = {"reply": reply}
+                    turn = await self.say(client, "better")
+                    self.assertEqual(turn["outcome"] == "played", plays, context)
+            await client.close()
+
     async def test_chat_that_claims_a_memory_is_cut(self):
         client = await self.call()
         self.server.faults[LINES["casual"]["text"]] = {"reply": "I remember you like jazz."}
@@ -415,16 +432,17 @@ class Invalidation(Memory):
         client = await self.call()
         await self.say(client, "mem_person")
         item = self.items()[0]
-        real = MockProvider.transcribe
+        real, changed = MockProvider.transcribe, threading.Event()
 
         def slow(provider, pcm):
-            time.sleep(1.5)
+            changed.wait(8)  # checked only after the change, however busy the PC is
             return real(provider, pcm)
         with mock.patch.object(MockProvider, "transcribe", slow):
             start = len(client.messages)
             await client.send("utterance.final", utterance_id="ask", text=LINES["mem_ask_person"]["text"])
             await client.wait("screen", start=start, utterance_id="ask")
             await asyncio.to_thread(change, item)
+            changed.set()
             done = await client.wait("turn.done", start=start, utterance_id="ask")
         audio = [m for m in client.messages[start:] if m["type"] == "audio.chunk" and m["kind"] == "factual"]
         return client, done, audio

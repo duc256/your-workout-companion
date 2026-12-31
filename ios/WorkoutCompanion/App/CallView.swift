@@ -43,13 +43,23 @@ struct CallView: View {
                     .foregroundStyle(Theme.secondary).accessibilityLabel("Call time")
             }
             if model.isMock {
-                Text("MOCK voice: no sound").font(.caption).foregroundStyle(Theme.warning)
+                Text(model.testSound ? "TEST SOUND: not the companion's voice" : "MOCK voice: no sound").font(.caption).foregroundStyle(Theme.warning)
+                if let words = gymWordsText { Text(words).font(.caption).foregroundStyle(Theme.secondary) }
             }
         }
         .frame(maxWidth: .infinity)
 #if DEBUG
         .overlay(alignment: .topTrailing) { testButton }
 #endif
+    }
+
+    private var gymWordsText: String? {
+        switch model.gymWords {
+        case .none: return nil
+        case .learning: return "Gym words: learning"
+        case .ready: return "Gym words: on"
+        case .failed: return "Gym words: off" + (model.gymWordsProblem.map { " (\($0))" } ?? "")
+        }
     }
 
     var statusText: String {
@@ -98,6 +108,8 @@ struct CallView: View {
             VStack(alignment: .leading, spacing: 8) {
                 if model.screenStatus == "withheld" {
                     Label("Not spoken", systemImage: "speaker.slash").foregroundStyle(Theme.warning)
+                } else if model.screenRecognized {
+                    Label("Set recognized", systemImage: "text.badge.checkmark").foregroundStyle(Theme.secondary)
                 } else if model.screenStatus == "not_saved" {
                     Label("Not saved", systemImage: "xmark.circle").foregroundStyle(Theme.warning)
                 }

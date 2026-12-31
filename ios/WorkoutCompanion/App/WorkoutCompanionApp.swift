@@ -10,10 +10,10 @@ struct WorkoutCompanionApp: App {
             if let screen = UserDefaults.standard.string(forKey: "previewScreen") {
                 PreviewScreen(name: screen)
             } else {
-                RootView().environmentObject(app)
+                RootView().environmentObject(app).task { app.learnGymWords() }
             }
 #else
-            RootView().environmentObject(app)
+            RootView().environmentObject(app).task { app.learnGymWords() }
 #endif
         }
     }

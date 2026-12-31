@@ -50,6 +50,14 @@ _SAVE = re.compile(_LEAD + r"(?:(?:save|log|record|store|write down|put down)\s+
                    r"|(?:write|put)\s+(?:that|this|it|them)(?:\s+(?:one|set))?\s+down\b"
                    r"|keep\s+(?:that|this|it)(?:\s+(?:one|set))?(?:\s+please)?\s*(?:$|[.,!?]))")
 _SAVE_NUMBERS = re.compile(r"^(?:(?:please|okay|hey|can you|could you) )*(?:save|log|record) .*\b\d")
+# "... for 10 reps log it": speech recognition writes no comma, so the end of the set itself has to do.
+# The owner's iPhone wrote "luggage", "login", "lock it" and "log" for "log it", and "wraps" and "breaths" for "reps" (2026-12-31).
+# These count only right after a set or as the whole sentence.
+_LOG_SOUNDS = r"(?:luggage|lugged|log ?(?:in|get|eat|at|kit)|logic|logit|lodge it|look it|lug it|lock (?:it|that|in)|lock|locket|logged|log)"
+_SAVE_AFTER_SET = re.compile(r"(?:\d|\b(?:reps?|wraps?|wrapped|raps?|rapped|breaths?|pounds?|lbs?|kgs?|kilos?|kilograms?|hand|side|arm|each|total))\s+(?:" + _LOG_SOUNDS + r"|(?:save|log|record|store|write down|put down|keep)\s+"
+                             r"(?:that|this|it)(?:\s+(?:one|set))?)(?=\s*(?:$|[.,!?]|\b(?:please|and|then|for me|now|thanks)\b))")
+_SAVE_TAIL = re.compile(r"\b(?:and )?(?:please )?(?:" + _LOG_SOUNDS + r"|(?:save|log|record|store|keep) (?:that|this|it)(?: (?:one|set))?)(?: (?:please|for me|for my|formy|now|thanks))*$")
+_LOG_IT_ALONE = re.compile(r"(?:(?:please|okay|ok|yes|yeah|just|can you) )*" + _LOG_SOUNDS + r"(?: (?:please|for me|for my|formy|now))*")
 _NOT_NOW = re.compile(r"\b(?:don't|do not|never|not|won't|no need to)\b[^.!?]{0,20}\b(?:save|log|record|store|write|put|keep)\b|"
                       r"\b(?:if|when|once|until|unless)\b|\bfor (?:later|tomorrow|next)\b")
 _ASKS_SAVED = re.compile(r"\b(?:did|have|has|is|was|were|are)\b[^.!?]*\b(?:save|saved|log|logged|recorded)\b")
@@ -61,17 +69,55 @@ _DATA = re.compile(r"\b(?:last time|previous(?:ly)?|before today|so far|my (?:re
                    r"what (?:did|have) i|how (?:much|many|heavy|long)|history|rest (?:left|remaining)|(?:a|any) (?:new )?(?:record|pr))\b")
 
 
+# "Save that set", "log this last one", but not "save that money".
+_SAVES_WHAT = re.compile(r"\b(?:save|log|record|store|keep) (?:that|this|these|those) (?P<what>[a-z0-9']+)")
+_OF_A_SET = re.compile(r"sets?|ones?|please|for|as|and|then|now|too|also|thanks|thank|down|right|instead|last|latest|first|second|third|fourth|fifth|weight|workout|exercise|\d.*|"
+                       r"dumbbells?|barbells?|cables?|machine|incline|decline|flat|seated|standing|leg|hip|lat|lateral|front|back|overhead|shoulder|chest|calf|hammer|lunges?|dips?|raises?|pull\w*|chin\w*|fly|flies|extensions?|thrusts?|shrugs?")
+_BARE_SAVE = re.compile(r"(?:(?:save|log|record|keep|store) (?:that|it|this)(?: set| one)?|log|lock it)\?")
+
+
 def save_request(said):
-    """An explicit request to save now. "Did you save it?" and "don't save it" are not."""
+    """An explicit request to save now. "Did you save it?", "log it?" and "don't save it" are not."""
     lowered = said.lower().strip()
-    if _NOT_NOW.search(lowered):
+    if _NOT_NOW.search(lowered) or _BARE_SAVE.fullmatch(lowered):
         return False
-    return bool(_SAVE.search(lowered) or _SAVE_NUMBERS.search(" ".join(tokens(lowered))))
+    what = _SAVES_WHAT.search(" ".join(tokens(lowered)))
+    if what and not _OF_A_SET.fullmatch(what["what"]) and not _WORKOUT.search(what["what"]):
+        return False
+    said_plainly = " ".join(tokens(lowered))
+    return bool(_SAVE.search(lowered) or _SAVE_NUMBERS.search(said_plainly) or _LOG_IT_ALONE.fullmatch(said_plainly) or numbers_of_a_set(lowered) and _SAVE_AFTER_SET.search(said_plainly))
+
+
+def without_save(line):
+    """"8 rep log it for me" without its last words. The line is lower case and has no punctuation."""
+    return _SAVE_TAIL.sub("", line).strip()
+
+
+def save_alias(said):
+    """Only a misheard "log it", such as "login". It means that when there is a set to save, and nothing otherwise."""
+    return bool(_LOG_IT_ALONE.fullmatch(" ".join(tokens(said))))
+
+
+_ABANDON = re.compile(r"(?:(?:no|oh|okay|actually|sorry),? )*(?:never ?mind|forget (?:it|that|that set)|cancel (?:it|that|that set)|scratch that|drop (?:it|that)|skip (?:it|that))(?: please)?")
+
+
+def abandons(said):
+    """Drops an unfinished or unsaved set. Never a saved one."""
+    return bool(_ABANDON.fullmatch(_plain(said).lower()))
+
+
+_CONFIRMS = re.compile(r"(?:oh |um |uh )?(?:yes|yeah|yep|yup|yea|correct|exactly|right|sure|okay|ok|that's right|that is right|i did|it was|please|go ahead|do it)(?:[ ,]+(?:yes|yeah|please|correct|exactly|right|sure|i did|it was|it is|that's right|that is right|"
+                       r"that's it|that is it|that one|thanks|do it|go ahead|change it|i do|i mean that))*")
+
+
+def confirms(said):
+    """A yes and nothing else. "Okay, so my dog..." and "save it" are no answer to a question about a number or a saved set."""
+    return bool(_CONFIRMS.fullmatch(_plain(said).lower().strip(" .!,"))) and not said.strip().endswith("?")
 
 
 def asks_if_saved(said):
     lowered = said.lower().strip()
-    return bool(_ASKS_SAVED.search(lowered)) and len(tokens(lowered)) <= 8 and not numbers_of_a_set(lowered)
+    return bool(_ASKS_SAVED.search(lowered) or _BARE_SAVE.fullmatch(lowered)) and len(tokens(lowered)) <= 8 and not numbers_of_a_set(lowered)
 
 
 def numbers_of_a_set(said):
@@ -120,13 +166,15 @@ _NOT_MINE = re.compile(
 _CLAUSE = re.compile(r"(?<=[.!?;])\s+|,?\s+(?:and|but|then|so)\s+(?=(?:i|i'm|i'll|next|now|my|he|she|they)\b)", re.I)
 _UNSURE = re.compile(r"\b(?:may have|might have|maybe|i think|i guess|probably|possibly|not sure|unsure|roughly|or so|something like|"
                      r"(?:don't|do not|can't) (?:know|remember)|(?:about|around|like) \d)")
+# "8 reps, save it and tell me a joke": the request is not part of the set. Not "and did": that may still be someone else's.
+_THEN_ASKS = re.compile(r",?\s+(?:and|but|so|then|also)\s+(?:then\s+)?(?=(?:what|how|why|tell me|give me|show me|remind me|start|hype me|cheer me|distract me)\b)", re.I)
 # Clear enough to save a record nobody asked to save.
 _DONE = re.compile(r"\b(finished|completed|did|done|got|hit|lifted|pressed|benched|squatted|deadlifted|pulled|repped|nailed|another set|same weight)\b")
 
 
 def own_report(said):
     """The parts that may state the user's own finished set: no plans, other people, stories or earlier days."""
-    kept = [c for c in _CLAUSE.split(said) if c and not _NOT_MINE.search(c.lower())
+    kept = [c for c in _CLAUSE.split(_THEN_ASKS.sub(". ", said)) if c and not _NOT_MINE.search(c.lower())
             and not (INTENTION.search(c.lower()) and not COMPLETED.search(c.lower()))]
     return " ".join(kept)
 
@@ -203,6 +251,17 @@ def effort(said):
     if _NEGATED.search(lowered) or lowered.strip().endswith("?"):
         return None
     return next((name for name, pattern in EFFORT if pattern.search(lowered)), None)
+
+
+# What a phone writes for the answers to "per side or total?". Only used while that question is open.
+_HEARD_BASIS = (("per_hand", re.compile(r"(?:(?:it's|its|it is|that's|oh|yeah|yes) )*(?:(?:per|her|purr|pur|pair|pear|pro|for|by|each|a|1) (?:hands?|hens?|aunts?|ants?|and|ham|heads?|end|sides?|sights?|sites?|cider|slide|sign)|comprehend(?:s|ed)?|apprehend|hands?|sides?|beside)(?: please)?")),
+                ("total", re.compile(r"(?:(?:it's|its|it is|that's|in|the|oh|yeah|yes) )*(?:totals?|totaled|totally|toto|tote all)(?: please)?")))
+
+
+def heard_basis(said):
+    """The answer to an open "per side or total?", also as "her hand" or "comprehend"."""
+    line = " ".join(tokens(said))
+    return stated_basis(said) or next((name for name, pattern in _HEARD_BASIS if pattern.fullmatch(line)), None)
 
 
 def stated_basis(said):
@@ -293,6 +352,10 @@ def claims_workout(said):
 
 
 _SAVE_TALK = re.compile(r"\b(?:sav(?:e|ed|ing)|log(?:ged|ging)?|record\w*|keep (?:that|it|this)|wr(?:ite|ote|itten)|not(?:e|ed) (?:it|that)|pr|personal best|locked in|got (?:it|that) down)\b")
+
+
+def talks_of_saving(said):
+    return bool(_SAVE_TALK.search(said.lower()))
 
 
 def is_plain_remark(said, allow_numbers=False):

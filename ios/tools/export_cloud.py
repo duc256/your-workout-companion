@@ -12,7 +12,7 @@ INCLUDE = [
     ("backend/fixtures", "backend/fixtures", ("demo.json",)),
     ("backend", "backend", ("requirements.txt",)),
     ("ios/cloud", ".github/workflows", ("build-ios.yml",)),
-    ("ios/cloud", "scripts", ("ci.sh",)),
+    ("ios/cloud", "scripts", ("ci.sh", "package.sh")),
 ]
 SECRET = re.compile(r"AIza[0-9A-Za-z_-]{20}|gh[pousr]_[0-9A-Za-z]{20}|BEGIN [A-Z ]*PRIVATE KEY|@gmail\.com|duc256|C:\\Users")
 NON_RECURSIVE = ("backend", "ios/cloud")

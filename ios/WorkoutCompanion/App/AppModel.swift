@@ -1,3 +1,4 @@
+import Speech
 import SwiftUI
 import UIKit
 
@@ -21,6 +22,11 @@ final class AppModel: ObservableObject {
         self.store = store
         credentials = store.load()
         api = credentials.map { APIClient(server: $0.server) }
+    }
+
+    /// Learned before the first call, but only after the user has allowed speech recognition.
+    func learnGymWords() {
+        if SFSpeechRecognizer.authorizationStatus() == .authorized { GymLanguageModel.shared.prepare() }
     }
 
     static func explain(_ error: Error) -> String {

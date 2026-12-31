@@ -230,6 +230,36 @@ final class CallModelTests: XCTestCase {
         model.end()
     }
 
+    func testAnUnderstoodSetIsNotLabelledAsAProblem() async throws {
+        let (model, _) = await connected()
+        let old = try JSONDecoder().decode(ScreenText.self, from: Data(#"{"utterance_id":"a","text":"How many reps?","status":"not_saved"}"#.utf8))
+        model.handle(.screen(old))
+        XCTAssertFalse(model.screenRecognized)
+        let understood = try JSONDecoder().decode(ScreenText.self, from: Data(#"{"utterance_id":"b","text":"Squat, 135 pounds, 5 reps.","status":"not_saved","recognized":true}"#.utf8))
+        model.handle(.screen(understood))
+        XCTAssertTrue(model.screenRecognized)
+        model.handle(.screen(ScreenText(utteranceID: "b", text: "Squat, 135 pounds, 5 reps.", status: "withheld", recognized: true)))
+        XCTAssertFalse(model.screenRecognized, "a real problem keeps its own label")
+        model.handle(.screen(understood))
+        model.handle(.record(RecordUpdate(utteranceID: "c", sets: [sampleSet()])))
+        XCTAssertEqual(model.screenText, "")
+        XCTAssertFalse(model.screenRecognized)
+        model.end()
+    }
+
+    func testPreparedTestSoundsArePlayedAndLabelled() async {
+        let (model, _) = await connected()
+        XCTAssertTrue(model.isMock)
+        let words = Data("Hello".utf8).base64EncodedString()
+        model.handle(.audio(AudioChunk(utteranceID: "a", chunk: 1, sampleRate: 24000, kind: "casual", final: true, mock: true, pcmBase64: words)))
+        XCTAssertFalse(model.testSound)
+        XCTAssertEqual(audio.played, [])
+        model.handle(.audio(AudioChunk(utteranceID: "b", chunk: 1, sampleRate: 24000, kind: "casual", final: true, mock: false, pcmBase64: words)))
+        XCTAssertTrue(model.testSound)
+        XCTAssertEqual(audio.played, ["b"])
+        model.end()
+    }
+
     func testAQuestionEndsWithTheNextThingSaidEvenIfNothingIsSaved() async {
         let (model, _) = await connected()
         let question = ScreenText(utteranceID: "a", text: "Just to be sure, was it 50 pounds, 8 reps?", status: "not_saved")

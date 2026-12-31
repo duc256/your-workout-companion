@@ -46,6 +46,15 @@ final class TouchTests: XCTestCase {
         wait(app.buttons["Mute"], "mute again")
     }
 
+    func testAnUnderstoodSetIsNotShownAsAProblem() {
+        let app = open("call-recognized")
+        wait(app.staticTexts["Set recognized"], "the label of an understood set")
+        XCTAssertTrue(app.staticTexts["Incline dumbbell press, 60 pounds per hand, 10 reps."].exists)
+        XCTAssertFalse(app.staticTexts["Not saved"].exists)
+        app.buttons["Dismiss message"].tap()
+        XCTAssertTrue(app.staticTexts["Set recognized"].waitForNonExistence(timeout: 3))
+    }
+
     func testMemorySwitchesAskBeforeAnythingIsDeleted() {
         let app = open("memory")
         let memory = app.switches["Personal memory"]
@@ -102,7 +111,7 @@ final class TouchTests: XCTestCase {
 
     /// Apple's own audit. Findings are written to the log for a person to judge; they do not fail the build.
     func testAuditIsRecorded() throws {
-        for screen in ["home", "menu", "call", "call-memory", "memory", "preferences", "setup"] {
+        for screen in ["home", "menu", "call", "call-memory", "call-recognized", "memory", "preferences", "setup"] {
             let app = open(screen)
             _ = app.wait(for: .runningForeground, timeout: 10)
             try app.performAccessibilityAudit { issue in

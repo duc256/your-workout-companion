@@ -72,13 +72,19 @@ private final class SampleMemory: MemoryService {
     func deleteAll(confirmID: String) async throws { items = [] }
 }
 
-/// Screens with labelled sample data, for screenshots only: launch with -previewScreen setup|preferences|home|menu|call|call-idle|call-speaking|call-muted|call-reconnect|call-memory|call-confirm|memory|memory-off.
+/// Screens with labelled sample data, for screenshots only: launch with -previewScreen setup|preferences|home|menu|call|call-idle|call-speaking|call-muted|call-reconnect|call-memory|call-recognized|call-confirm|memory|memory-off.
 struct PreviewScreen: View {
     let name: String
     @StateObject private var app = AppModel(store: MemoryStore())
     @MainActor private static let confirming: CallModel = {
         let model = sampleCall()
         model.handle(.memoryConfirm(MemoryConfirm(utteranceID: "sample", action: "turn_off", confirmID: "sample", count: 4)))
+        return model
+    }()
+
+    @MainActor private static let recognized: CallModel = {
+        let model = sampleCall()
+        model.handle(.screen(ScreenText(utteranceID: "sample", text: "Incline dumbbell press, 60 pounds per hand, 10 reps.", status: "not_saved", recognized: true)))
         return model
     }()
 
@@ -91,6 +97,7 @@ struct PreviewScreen: View {
             case "call-muted": CallView(model: Self.sampleCall(muted: true, quiet: true), end: {})
             case "call-reconnect": CallView(model: Self.sampleCall(status: .reconnecting(attempt: 1), cards: true), end: {})
             case "call-memory": CallView(model: Self.sampleCall(cards: true, memory: true), end: {})
+            case "call-recognized": CallView(model: Self.recognized, end: {})
             case "call-confirm": CallView(model: Self.confirming, end: {})
             case "memory": NavigationStack { MemoryView(api: SampleMemory()) }
             case "memory-off": NavigationStack { MemoryView(api: SampleMemory(on: false)) }

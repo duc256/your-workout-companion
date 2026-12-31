@@ -29,6 +29,7 @@ def close(connection, session_id, when=None):
     with database.transaction(connection):
         connection.execute("UPDATE timers SET state='cancelled' WHERE session_id=? AND state='running'", (session_id,))
         connection.execute("UPDATE sessions SET ended_at=COALESCE(ended_at, ?), pending=NULL WHERE id=?", (when or database.now(), session_id))
+        connection.execute("DELETE FROM applied WHERE session_id=? AND result LIKE '%\"exercise_new\"%'", (session_id,))  # names nobody confirmed
         connection.execute("DELETE FROM memory_ops WHERE session_id=?", (session_id,))
 
 

@@ -21,6 +21,13 @@ final class CallModel: ObservableObject {
     @Published private(set) var sets: [LoggedSet] = []
     @Published private(set) var screenText = ""
     @Published private(set) var screenStatus = ""
+    /// The card is about a set that was understood, not about a problem.
+    @Published private(set) var screenRecognized = false
+    /// The server plays prepared test sounds: heard, but not the companion's voice.
+    @Published private(set) var testSound = false
+    /// Has the phone learned the gym sentences? Shown only with the mock voice, to judge the recognition tests.
+    @Published private(set) var gymWords = GymLanguageModel.State.none
+    private(set) var gymWordsProblem: String?
     @Published private(set) var notice = ""
     @Published private(set) var mockCaption = ""
     @Published private(set) var restRemaining: Int?
@@ -83,6 +90,7 @@ final class CallModel: ObservableObject {
         speech.onSegmentEnd = { [weak self] in self?.detector.segmentEnded() }
         speech.onFailure = { [weak self] in self?.listeningProblem = $0.message }
         audio.onInterruption = { [weak self] in self?.interrupted($0) }
+        audio.onProblem = { [weak self] in self?.listeningProblem = "The sound stopped working. End the call and start it again." }
         audio.onLevel = { [weak self] in self?.voice.add(rms: $0) }
         audio.onPlaying = { [weak self] on in
             self?.playing = on
@@ -131,6 +139,11 @@ final class CallModel: ObservableObject {
         let rest = timers.remaining.map { Int($0.rounded(.up)) }
         let shown = rest == 0 ? nil : rest
         if shown != restRemaining { restRemaining = shown }
+        let words = speech.gymWords
+        if words != gymWords {
+            gymWordsProblem = words == .failed ? speech.gymWordsProblem : nil
+            gymWords = words
+        }
         if savedCard != nil, clock() >= cardUntil { expireCard() }
         if memoryCard != nil, clock() >= memoryCardUntil { memoryCard = nil }
         if memoryConfirm != nil, clock() >= confirmUntil { memoryConfirm = nil }
@@ -145,6 +158,7 @@ final class CallModel: ObservableObject {
     func dismissMessage() {
         screenText = ""
         screenStatus = ""
+        screenRecognized = false
         questionFrom = nil
     }
 
@@ -278,6 +292,7 @@ final class CallModel: ObservableObject {
                     if !words.isEmpty { mockCaption = words }
                 }
             } else {
+                if isMock { testSound = true }
                 audio.play(chunk)
             }
         case .audioStop(let id):
@@ -285,6 +300,7 @@ final class CallModel: ObservableObject {
         case .screen(let screen):
             screenText = screen.text
             screenStatus = screen.status
+            screenRecognized = screen.recognized == true && screen.status == "not_saved"
             questionFrom = Self.questions.contains(screen.status) ? screen.utteranceID : nil
         case .record(let update):
             for item in update.sets {

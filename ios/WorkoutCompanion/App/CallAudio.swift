@@ -6,6 +6,8 @@ protocol CallAudioPort: AnyObject {
     var onLevel: (_ rms: Float) -> Void { get set }
     /// Whether any reply audio is still waiting to be heard.
     var onPlaying: (Bool) -> Void { get set }
+    /// The sound could not be started again after an interruption or a new route.
+    var onProblem: () -> Void { get set }
     func start() throws
     func startCapture(_ handler: @escaping (AVAudioPCMBuffer) -> Void)
     func stopCapture()
@@ -15,11 +17,19 @@ protocol CallAudioPort: AnyObject {
     func end()
 }
 
+extension CallAudioPort {
+    var onProblem: () -> Void {  // for stand-ins without sound
+        get { return {} }
+        set { _ = newValue }
+    }
+}
+
 /// One engine for both directions, so echo cancellation knows what is being played.
 final class CallAudio: CallAudioPort {
     var onInterruption: (Bool) -> Void = { _ in }
     var onLevel: (Float) -> Void = { _ in }
     var onPlaying: (Bool) -> Void = { _ in }
+    var onProblem: () -> Void = {}
 
     private let engine = AVAudioEngine()
     private let player = AVAudioPlayerNode()
@@ -62,6 +72,9 @@ final class CallAudio: CallAudioPort {
                       let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
                 if type == .began {
                     self.stopCapture()
+                    self.queue.stopAll()
+                    self.report()
+                    self.player.stop()
                     self.onInterruption(true)
                 } else {
                     self.restart()
@@ -80,7 +93,16 @@ final class CallAudio: CallAudioPort {
         let wanted = capture
         engine.inputNode.removeTap(onBus: 0)
         if !engine.isRunning { try? engine.start() }
+        guard engine.isRunning else {
+            queue.stopAll()  // nothing would ever play it
+            report()
+            onProblem()
+            return
+        }
+        let waiting = queue.renumber()
+        player.stop()
         player.play()
+        waiting.forEach(schedule)
         if let wanted { startCapture(wanted) }
     }
 

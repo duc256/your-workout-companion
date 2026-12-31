@@ -149,7 +149,9 @@ struct ScreenText: Decodable, Equatable {
     let utteranceID: String
     let text: String
     let status: String
-    enum CodingKeys: String, CodingKey { case utteranceID = "utterance_id", text, status }
+    /// The text is a set that was understood and is not saved. Missing from older servers.
+    var recognized: Bool?
+    enum CodingKeys: String, CodingKey { case utteranceID = "utterance_id", text, status, recognized }
 }
 
 struct RecordUpdate: Decodable, Equatable {

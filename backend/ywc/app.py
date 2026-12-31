@@ -56,7 +56,7 @@ class DeleteAll(BaseModel):
     confirm_id: str = Field(max_length=60)
 
 
-def create_app(db_path, provider_factory, live_texts=None, clip_dir=None, clock=local_now, grace_minutes=lifecycle.GRACE_MINUTES, heartbeat_s=lifecycle.HEARTBEAT_S):
+def create_app(db_path, provider_factory, live_texts=None, clip_dir=None, clock=local_now, grace_minutes=lifecycle.GRACE_MINUTES, heartbeat_s=lifecycle.HEARTBEAT_S, memory_allowed=True):
     """provider_factory(voice) -> Provider. live_texts limits what a live provider may be sent."""
     database.migrate(db_path)
     app = FastAPI(title="Your Workout Companion", docs_url=None, redoc_url=None, openapi_url=None)
@@ -163,6 +163,8 @@ def create_app(db_path, provider_factory, live_texts=None, clip_dir=None, clock=
     @app.patch("/v1/memory/settings")
     async def memory_settings(body: MemorySettings, authorization: str = Header(None)):
         who = authorized(authorization)
+        if body.on and not memory_allowed:
+            raise HTTPException(403, "personal memory is off on this server")
         if body.on and body.consent_version != CONSENT_VERSION:
             raise HTTPException(422, "show the current explanation first")
 
@@ -309,12 +311,13 @@ def create_app(db_path, provider_factory, live_texts=None, clip_dir=None, clock=
                     cache = (provider.name, profile["voice"])
                     if cache not in clips:
                         clips[cache] = DiskClips(clip_dir, profile["voice"]) if clip_dir else {}
-                    known = message.features and (Memories(db, who["profile_id"], clock), lambda: tickets.ask(who["profile_id"], who["id"]))
+                    known = memory_allowed and message.features and (Memories(db, who["profile_id"], clock), lambda: tickets.ask(who["profile_id"], who["id"]))
                     call = Call(db, who["profile_id"], session_id, provider, send, clips[cache], live_texts, known or None, first_heard)
                     if call.memory:
                         calls_of.setdefault(who["profile_id"], set()).add(call)
                         provider.allow_memory = call.memory.store.settings()["on"]
                     active[session_id][1] = call
+                    provider.exercises = call.ops.records.exercise_names
                     name = profile["preferred_name"] or ""
                     if re.fullmatch(r"[^\W\d_][\w '.-]{0,40}", name):  # a name, not an instruction
                         provider.notes = f"The user likes to be called {name}. Use the name rarely."

@@ -54,7 +54,7 @@ Window 2:
 .venv\Scripts\python -m client.desktop --code PASTE_THE_CODE
 ```
 
-The mock voice only understands the lines in `fixtures\demo.json`; anything else gets "I hear you." `devices` and `revoke` manage enrolled clients. Settings: copy `config.example.json` to `config.json`; `session_grace_minutes` is how long a lost call can be resumed.
+The mock voice understands sets, corrections and questions about workouts by word rules; anything else gets "I hear you." `devices` and `revoke` manage enrolled clients. Settings: copy `config.example.json` to `config.json`; `session_grace_minutes` is how long a lost call can be resumed.
 
 ## Home network (needs a certificate)
 
@@ -66,7 +66,7 @@ The server refuses any non-loopback address without TLS.
 .venv\Scripts\python -m client.desktop --url https://192.168.1.20:8765 --cacert data\tls\server.crt --code PASTE_THE_CODE
 ```
 
-Use this PC's own address. Windows Firewall may ask to allow it; allow private networks only. Trust from a real iPhone is **not tested**.
+Use this PC's own address. Windows Firewall may ask to allow it; allow private networks only. An iPhone trusted this certificate on 2026-12-31; that a changed one is refused is tested on the simulator only.
 
 ## Optional live run (Gemini Live Free, fictional lines only)
 

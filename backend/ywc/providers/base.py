@@ -24,6 +24,7 @@ class Provider:
     name = "none"
     mock = False
     notes = ""             # what it may know about the user, set before open()
+    exercises = staticmethod(lambda: ())  # the user's exercise names, for the scripted voice only
     allow_memory = False  # may it propose facts to keep? Set from the user's consent before open()
 
     def forget(self):
@@ -45,6 +46,10 @@ class Provider:
 
     async def cancel(self, turn):
         raise NotImplementedError
+
+    def audible(self, pcm):
+        """Is this real sound? The mock voice's "audio" is only its words as bytes."""
+        return not self.mock
 
     def transcribe(self, pcm):
         """What the audio says, judged on this PC. Runs in a worker thread."""

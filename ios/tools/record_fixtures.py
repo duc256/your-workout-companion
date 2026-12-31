@@ -71,6 +71,8 @@ async def run(url, token, log):
     await client.connect()
     for label in SCRIPT:
         await client.say(LINES[label]["text"])
+    for text in ("I finished incline press 55 pounds", "10"):  # a set in two pieces: a question, then a recognized set
+        await client.say(text)
     await client.wait("timer.ended", timeout=20)
     await asyncio.sleep(0.5)
     await client.send("mute.set", on=True)

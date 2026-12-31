@@ -36,6 +36,15 @@ protocol SpeechSource: AnyObject {
     func start()
     func stop()
     func append(_ buffer: AVAudioPCMBuffer)
+    /// Whether the phone has learned the gym sentences and uses them.
+    var gymWords: GymLanguageModel.State { get }
+    /// Why it does not, without anything that was said.
+    var gymWordsProblem: String? { get }
+}
+
+extension SpeechSource {
+    var gymWords: GymLanguageModel.State { .none }  // for stand-ins without a recognizer
+    var gymWordsProblem: String? { nil }
 }
 
 final class OnDeviceRecognizer: SpeechSource {
@@ -49,12 +58,32 @@ final class OnDeviceRecognizer: SpeechSource {
     private var task: SFSpeechRecognitionTask?
     private var generation = 0
     private var errors: [Date] = []
+    private let language: GymLanguageModel
 
-    static func makeRequest() -> SFSpeechAudioBufferRecognitionRequest {
+    init(language: GymLanguageModel = .shared) {
+        self.language = language
+    }
+
+    var gymWords: GymLanguageModel.State { language.state }
+    var gymWordsProblem: String? { language.problem }
+
+    /// Words to expect, so that "log it" is not written as "luggage". General lifting words only, nothing about the user.
+    /// Apple asks for one or two words each and at most 100.
+    static let expected = [
+        "log it", "log that", "save it", "save that", "save set", "keep it", "finished", "actually", "same weight", "another set",
+        "reps", "for reps", "eight reps", "ten reps", "moving on", "sets", "pounds", "kilograms", "per hand", "per side", "in total", "rest timer", "last time",
+        "incline", "incline press", "incline dumbbell", "bench press", "dumbbell press", "shoulder press", "overhead press", "leg press", "squat", "squats", "deadlift", "deadlifts",
+        "barbell rows", "dumbbell rows", "barbell curls", "dumbbell curls", "lat pulldown", "lateral raises", "lunges", "hip thrust", "leg curls", "leg extensions",
+        "stay quiet", "talk now",
+    ]
+
+    static func makeRequest(language: SFSpeechLanguageModel.Configuration? = nil) -> SFSpeechAudioBufferRecognitionRequest {
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.requiresOnDeviceRecognition = true  // no cloud fallback, on every request
         request.shouldReportPartialResults = true
         request.taskHint = .dictation
+        request.contextualStrings = expected
+        if let language { request.customizedLanguageModel = language }  // Apple allows it only for on-device requests
         return request
     }
 
@@ -63,6 +92,7 @@ final class OnDeviceRecognizer: SpeechSource {
             SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0 == .authorized) }
         }
         let microphone = await AVAudioApplication.requestRecordPermission()
+        if speech { language.prepare() }  // in the background; the call does not wait for it
         return RecognitionProblem.check(speechAllowed: speech, microphoneAllowed: microphone,
                                         hasRecognizer: recognizer != nil,
                                         onDevice: recognizer?.supportsOnDeviceRecognition ?? false,
@@ -75,7 +105,8 @@ final class OnDeviceRecognizer: SpeechSource {
             onFailure(.unavailable)
             return
         }
-        let request = Self.makeRequest()
+        let learned = language.configuration
+        let request = Self.makeRequest(language: learned)
         lock.lock(); self.request = request; lock.unlock()
         let current = generation
         task = recognizer.recognitionTask(with: request) { [weak self] result, error in
@@ -89,6 +120,10 @@ final class OnDeviceRecognizer: SpeechSource {
                 if error != nil {
                     // Silence also ends a task with an error; only a rapid run of them is a failure.
                     self.errors = self.errors.filter { $0.timeIntervalSinceNow > -10 } + [Date()]
+                    if self.errors.count > 3, learned != nil {  // perhaps the learned words are the problem: go on without them
+                        self.language.giveUp()
+                        self.errors = []
+                    }
                     if self.errors.count > 5 {
                         self.stop()
                         self.errors = []

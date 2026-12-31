@@ -606,24 +606,52 @@
  {
   "dir": "in",
   "msg": {
-   "type": "turn.done",
+   "type": "audio.chunk",
    "seq": 26,
    "utterance_id": "utterance-7",
-   "outcome": "silent",
+   "chunk": 1,
+   "sample_rate": 24000,
+   "kind": "factual",
+   "final": false,
+   "mock": true,
+   "pcm_base64": "NDAgcG91bmRzLCAxMCByZXBzLg=="
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.chunk",
+   "seq": 27,
+   "utterance_id": "utterance-7",
+   "chunk": 2,
+   "sample_rate": 24000,
+   "kind": "factual",
+   "final": true,
+   "mock": true,
+   "pcm_base64": ""
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "turn.done",
+   "seq": 28,
+   "utterance_id": "utterance-7",
+   "outcome": "spoken",
    "reason": "",
    "timing": {
     "endpoint_wait_ms": 700,
     "queue_ms": 10,
     "tool_ms": 10,
     "commit_ms": 10,
-    "generation_ms": null,
-    "verify_ms": null,
-    "first_audio_ms": null,
+    "generation_ms": 10,
+    "verify_ms": 10,
+    "first_audio_ms": 10,
     "model_tool_ms": null,
-    "model_audio_ms": null,
-    "speech_ms": null,
+    "model_audio_ms": 10,
+    "speech_ms": 10,
     "total_ms": 10,
-    "attempts": 0
+    "attempts": 1
    }
   }
  },
@@ -654,8 +682,16 @@
  {
   "dir": "in",
   "msg": {
+   "type": "audio.stop",
+   "seq": 29,
+   "utterance_id": "utterance-7"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
    "type": "state",
-   "seq": 27,
+   "seq": 30,
    "quiet": false,
    "muted": false,
    "effort": "normal",
@@ -666,7 +702,7 @@
   "dir": "in",
   "msg": {
    "type": "screen",
-   "seq": 28,
+   "seq": 31,
    "utterance_id": "utterance-8",
    "text": "Last time on incline dumbbell press: 60 pounds per hand, 8 and 7 reps.",
    "status": "history"
@@ -676,7 +712,7 @@
   "dir": "in",
   "msg": {
    "type": "audio.chunk",
-   "seq": 29,
+   "seq": 32,
    "utterance_id": "utterance-8",
    "chunk": 1,
    "sample_rate": 24000,
@@ -690,7 +726,7 @@
   "dir": "in",
   "msg": {
    "type": "audio.chunk",
-   "seq": 30,
+   "seq": 33,
    "utterance_id": "utterance-8",
    "chunk": 2,
    "sample_rate": 24000,
@@ -704,7 +740,7 @@
   "dir": "in",
   "msg": {
    "type": "audio.chunk",
-   "seq": 31,
+   "seq": 34,
    "utterance_id": "utterance-8",
    "chunk": 3,
    "sample_rate": 24000,
@@ -718,7 +754,7 @@
   "dir": "in",
   "msg": {
    "type": "turn.done",
-   "seq": 32,
+   "seq": 35,
    "utterance_id": "utterance-8",
    "outcome": "spoken",
    "reason": "",
@@ -766,7 +802,7 @@
   "dir": "in",
   "msg": {
    "type": "audio.stop",
-   "seq": 33,
+   "seq": 36,
    "utterance_id": "utterance-8"
   }
  },
@@ -774,7 +810,7 @@
   "dir": "in",
   "msg": {
    "type": "state",
-   "seq": 34,
+   "seq": 37,
    "quiet": false,
    "muted": false,
    "effort": "normal",
@@ -785,7 +821,7 @@
   "dir": "in",
   "msg": {
    "type": "timer.started",
-   "seq": 35,
+   "seq": 38,
    "utterance_id": "utterance-9",
    "timer_id": 1,
    "seconds": 5
@@ -795,7 +831,7 @@
   "dir": "in",
   "msg": {
    "type": "screen",
-   "seq": 36,
+   "seq": 39,
    "utterance_id": "utterance-9",
    "text": "Rest timer, 5 seconds.",
    "status": "saved"
@@ -805,7 +841,7 @@
   "dir": "in",
   "msg": {
    "type": "audio.chunk",
-   "seq": 37,
+   "seq": 40,
    "utterance_id": "utterance-9",
    "chunk": 1,
    "sample_rate": 24000,
@@ -819,7 +855,7 @@
   "dir": "in",
   "msg": {
    "type": "turn.done",
-   "seq": 38,
+   "seq": 41,
    "utterance_id": "utterance-9",
    "outcome": "spoken",
    "reason": "",
@@ -867,7 +903,7 @@
   "dir": "in",
   "msg": {
    "type": "audio.stop",
-   "seq": 39,
+   "seq": 42,
    "utterance_id": "utterance-9"
   }
  },
@@ -875,7 +911,7 @@
   "dir": "in",
   "msg": {
    "type": "state",
-   "seq": 40,
+   "seq": 43,
    "quiet": true,
    "muted": false,
    "effort": "normal"
@@ -885,7 +921,7 @@
   "dir": "in",
   "msg": {
    "type": "screen",
-   "seq": 41,
+   "seq": 44,
    "utterance_id": "utterance-10",
    "text": "Okay, I will stay quiet.",
    "status": "state"
@@ -895,7 +931,7 @@
   "dir": "in",
   "msg": {
    "type": "audio.chunk",
-   "seq": 42,
+   "seq": 45,
    "utterance_id": "utterance-10",
    "chunk": 1,
    "sample_rate": 24000,
@@ -909,7 +945,7 @@
   "dir": "in",
   "msg": {
    "type": "turn.done",
-   "seq": 43,
+   "seq": 46,
    "utterance_id": "utterance-10",
    "outcome": "spoken",
    "reason": "",
@@ -957,7 +993,7 @@
   "dir": "in",
   "msg": {
    "type": "audio.stop",
-   "seq": 44,
+   "seq": 47,
    "utterance_id": "utterance-10"
   }
  },
@@ -965,7 +1001,7 @@
   "dir": "in",
   "msg": {
    "type": "turn.done",
-   "seq": 45,
+   "seq": 48,
    "utterance_id": "utterance-11",
    "outcome": "not_addressed",
    "reason": "",
@@ -1013,7 +1049,7 @@
   "dir": "in",
   "msg": {
    "type": "state",
-   "seq": 46,
+   "seq": 49,
    "quiet": false,
    "muted": false,
    "effort": "normal"
@@ -1023,7 +1059,7 @@
   "dir": "in",
   "msg": {
    "type": "screen",
-   "seq": 47,
+   "seq": 50,
    "utterance_id": "utterance-12",
    "text": "I am back.",
    "status": "state"
@@ -1033,7 +1069,7 @@
   "dir": "in",
   "msg": {
    "type": "audio.chunk",
-   "seq": 48,
+   "seq": 51,
    "utterance_id": "utterance-12",
    "chunk": 1,
    "sample_rate": 24000,
@@ -1047,7 +1083,7 @@
   "dir": "in",
   "msg": {
    "type": "turn.done",
-   "seq": 49,
+   "seq": 52,
    "utterance_id": "utterance-12",
    "outcome": "spoken",
    "reason": "",
@@ -1095,7 +1131,7 @@
   "dir": "in",
   "msg": {
    "type": "audio.stop",
-   "seq": 50,
+   "seq": 53,
    "utterance_id": "utterance-12"
   }
  },
@@ -1103,7 +1139,7 @@
   "dir": "in",
   "msg": {
    "type": "state",
-   "seq": 51,
+   "seq": 54,
    "quiet": false,
    "muted": false,
    "effort": "normal",
@@ -1114,7 +1150,7 @@
   "dir": "in",
   "msg": {
    "type": "memory.updated",
-   "seq": 52,
+   "seq": 55,
    "utterance_id": "utterance-13",
    "action": "saved",
    "items": [
@@ -1135,7 +1171,7 @@
   "dir": "in",
   "msg": {
    "type": "audio.chunk",
-   "seq": 53,
+   "seq": 56,
    "utterance_id": "utterance-13",
    "chunk": 1,
    "sample_rate": 24000,
@@ -1149,7 +1185,7 @@
   "dir": "in",
   "msg": {
    "type": "turn.done",
-   "seq": 54,
+   "seq": 57,
    "utterance_id": "utterance-13",
    "outcome": "played",
    "reason": "",
@@ -1197,7 +1233,7 @@
   "dir": "in",
   "msg": {
    "type": "audio.stop",
-   "seq": 55,
+   "seq": 58,
    "utterance_id": "utterance-13"
   }
  },
@@ -1205,7 +1241,7 @@
   "dir": "in",
   "msg": {
    "type": "memory.updated",
-   "seq": 56,
+   "seq": 59,
    "utterance_id": "utterance-14",
    "action": "saved",
    "items": [
@@ -1226,7 +1262,7 @@
   "dir": "in",
   "msg": {
    "type": "turn.done",
-   "seq": 57,
+   "seq": 60,
    "utterance_id": "utterance-14",
    "outcome": "silent",
    "reason": "",
@@ -1274,7 +1310,7 @@
   "dir": "in",
   "msg": {
    "type": "screen",
-   "seq": 58,
+   "seq": 61,
    "utterance_id": "utterance-15",
    "text": "You have an interview on Wednesday, December 30.",
    "status": "memory"
@@ -1284,7 +1320,7 @@
   "dir": "in",
   "msg": {
    "type": "audio.chunk",
-   "seq": 59,
+   "seq": 62,
    "utterance_id": "utterance-15",
    "chunk": 1,
    "sample_rate": 24000,
@@ -1298,7 +1334,7 @@
   "dir": "in",
   "msg": {
    "type": "audio.chunk",
-   "seq": 60,
+   "seq": 63,
    "utterance_id": "utterance-15",
    "chunk": 2,
    "sample_rate": 24000,
@@ -1312,21 +1348,21 @@
   "dir": "in",
   "msg": {
    "type": "audio.chunk",
-   "seq": 61,
+   "seq": 64,
    "utterance_id": "utterance-15",
    "chunk": 3,
    "sample_rate": 24000,
    "kind": "factual",
    "final": true,
    "mock": true,
-   "pcm_base64": "WW91IGhhdmUgYW4gaW50ZXJ2aWV3IG9uIFdlZG5lc2RheSwgRGVjZW1iZXIgMzAu"
+   "pcm_base64": "WW91IGhhdmUgYW4gaW50ZXJ2aWV3IG9uIFdlZG5lc2RheSwgSmFudWFyeSA2Lg=="
   }
  },
  {
   "dir": "in",
   "msg": {
    "type": "turn.done",
-   "seq": 62,
+   "seq": 65,
    "utterance_id": "utterance-15",
    "outcome": "spoken",
    "reason": "",
@@ -1374,7 +1410,7 @@
   "dir": "in",
   "msg": {
    "type": "audio.stop",
-   "seq": 63,
+   "seq": 66,
    "utterance_id": "utterance-15"
   }
  },
@@ -1382,7 +1418,7 @@
   "dir": "in",
   "msg": {
    "type": "memory.state",
-   "seq": 64,
+   "seq": 67,
    "on": true,
    "followups": false,
    "count": 2,
@@ -1393,7 +1429,7 @@
   "dir": "in",
   "msg": {
    "type": "screen",
-   "seq": 65,
+   "seq": 68,
    "utterance_id": "utterance-16",
    "text": "Okay, I will not keep anything else from this call.",
    "status": "memory"
@@ -1403,7 +1439,7 @@
   "dir": "in",
   "msg": {
    "type": "audio.chunk",
-   "seq": 66,
+   "seq": 69,
    "utterance_id": "utterance-16",
    "chunk": 1,
    "sample_rate": 24000,
@@ -1417,7 +1453,7 @@
   "dir": "in",
   "msg": {
    "type": "audio.chunk",
-   "seq": 67,
+   "seq": 70,
    "utterance_id": "utterance-16",
    "chunk": 2,
    "sample_rate": 24000,
@@ -1431,7 +1467,7 @@
   "dir": "in",
   "msg": {
    "type": "turn.done",
-   "seq": 68,
+   "seq": 71,
    "utterance_id": "utterance-16",
    "outcome": "spoken",
    "reason": "",
@@ -1479,7 +1515,7 @@
   "dir": "in",
   "msg": {
    "type": "audio.stop",
-   "seq": 69,
+   "seq": 72,
    "utterance_id": "utterance-16"
   }
  },
@@ -1487,7 +1523,7 @@
   "dir": "in",
   "msg": {
    "type": "memory.confirm",
-   "seq": 70,
+   "seq": 73,
    "utterance_id": "utterance-17",
    "action": "delete_all",
    "confirm_id": "ticket",
@@ -1498,7 +1534,7 @@
   "dir": "in",
   "msg": {
    "type": "screen",
-   "seq": 71,
+   "seq": 74,
    "utterance_id": "utterance-17",
    "text": "Please confirm that on the screen.",
    "status": "memory"
@@ -1508,7 +1544,7 @@
   "dir": "in",
   "msg": {
    "type": "audio.chunk",
-   "seq": 72,
+   "seq": 75,
    "utterance_id": "utterance-17",
    "chunk": 1,
    "sample_rate": 24000,
@@ -1522,7 +1558,7 @@
   "dir": "in",
   "msg": {
    "type": "turn.done",
-   "seq": 73,
+   "seq": 76,
    "utterance_id": "utterance-17",
    "outcome": "spoken",
    "reason": "",
@@ -1570,7 +1606,7 @@
   "dir": "in",
   "msg": {
    "type": "audio.stop",
-   "seq": 74,
+   "seq": 77,
    "utterance_id": "utterance-17"
   }
  },
@@ -1578,7 +1614,7 @@
   "dir": "in",
   "msg": {
    "type": "screen",
-   "seq": 75,
+   "seq": 78,
    "utterance_id": "utterance-18",
    "text": "Which one do you mean?",
    "status": "memory"
@@ -1588,7 +1624,7 @@
   "dir": "in",
   "msg": {
    "type": "audio.chunk",
-   "seq": 76,
+   "seq": 79,
    "utterance_id": "utterance-18",
    "chunk": 1,
    "sample_rate": 24000,
@@ -1602,7 +1638,7 @@
   "dir": "in",
   "msg": {
    "type": "turn.done",
-   "seq": 77,
+   "seq": 80,
    "utterance_id": "utterance-18",
    "outcome": "spoken",
    "reason": "",
@@ -1650,7 +1686,7 @@
   "dir": "in",
   "msg": {
    "type": "audio.stop",
-   "seq": 78,
+   "seq": 81,
    "utterance_id": "utterance-18"
   }
  },
@@ -1658,7 +1694,7 @@
   "dir": "in",
   "msg": {
    "type": "audio.stop",
-   "seq": 79,
+   "seq": 82,
    "utterance_id": "utterance-15"
   }
  },
@@ -1666,7 +1702,7 @@
   "dir": "in",
   "msg": {
    "type": "memory.state",
-   "seq": 80,
+   "seq": 83,
    "on": false,
    "followups": false,
    "count": 2,
@@ -1677,7 +1713,7 @@
   "dir": "in",
   "msg": {
    "type": "memory.confirm",
-   "seq": 81,
+   "seq": 84,
    "utterance_id": "utterance-19",
    "action": "turn_off",
    "confirm_id": "ticket",
@@ -1688,7 +1724,7 @@
   "dir": "in",
   "msg": {
    "type": "screen",
-   "seq": 82,
+   "seq": 85,
    "utterance_id": "utterance-19",
    "text": "Memory is off.",
    "status": "memory"
@@ -1698,7 +1734,7 @@
   "dir": "in",
   "msg": {
    "type": "audio.chunk",
-   "seq": 83,
+   "seq": 86,
    "utterance_id": "utterance-19",
    "chunk": 1,
    "sample_rate": 24000,
@@ -1712,7 +1748,7 @@
   "dir": "in",
   "msg": {
    "type": "turn.done",
-   "seq": 84,
+   "seq": 87,
    "utterance_id": "utterance-19",
    "outcome": "spoken",
    "reason": "",
@@ -1735,6 +1771,167 @@
  {
   "dir": "out",
   "msg": {
+   "type": "speech.start",
+   "utterance_id": "utterance-20"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.partial",
+   "utterance_id": "utterance-20",
+   "text": "I"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "utterance.final",
+   "utterance_id": "utterance-20",
+   "text": "I finished incline press 55 pounds",
+   "endpoint_wait_ms": 700
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.stop",
+   "seq": 88,
+   "utterance_id": "utterance-19"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.chunk",
+   "seq": 89,
+   "utterance_id": "utterance-20",
+   "chunk": 1,
+   "sample_rate": 24000,
+   "kind": "factual",
+   "final": true,
+   "mock": true,
+   "pcm_base64": "SG93IG1hbnkgcmVwcz8="
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "screen",
+   "seq": 90,
+   "utterance_id": "utterance-20",
+   "text": "How many reps?",
+   "status": "not_saved"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "turn.done",
+   "seq": 91,
+   "utterance_id": "utterance-20",
+   "outcome": "spoken",
+   "reason": "",
+   "timing": {
+    "endpoint_wait_ms": 700,
+    "queue_ms": 10,
+    "tool_ms": 10,
+    "commit_ms": null,
+    "generation_ms": null,
+    "verify_ms": null,
+    "first_audio_ms": 10,
+    "model_tool_ms": null,
+    "model_audio_ms": null,
+    "speech_ms": null,
+    "total_ms": 10,
+    "attempts": 0
+   }
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.start",
+   "utterance_id": "utterance-21"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "speech.partial",
+   "utterance_id": "utterance-21",
+   "text": "10"
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
+   "type": "utterance.final",
+   "utterance_id": "utterance-21",
+   "text": "10",
+   "endpoint_wait_ms": 700
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.stop",
+   "seq": 92,
+   "utterance_id": "utterance-20"
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "screen",
+   "seq": 93,
+   "utterance_id": "utterance-21",
+   "text": "Incline dumbbell press, 55 pounds per hand, 10 reps.",
+   "status": "not_saved",
+   "recognized": true
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "audio.chunk",
+   "seq": 94,
+   "utterance_id": "utterance-21",
+   "chunk": 1,
+   "sample_rate": 24000,
+   "kind": "factual",
+   "final": true,
+   "mock": true,
+   "pcm_base64": "NTUgcG91bmRzIHBlciBoYW5kLCAxMCByZXBzLg=="
+  }
+ },
+ {
+  "dir": "in",
+  "msg": {
+   "type": "turn.done",
+   "seq": 95,
+   "utterance_id": "utterance-21",
+   "outcome": "spoken",
+   "reason": "",
+   "timing": {
+    "endpoint_wait_ms": 700,
+    "queue_ms": 10,
+    "tool_ms": 10,
+    "commit_ms": null,
+    "generation_ms": 10,
+    "verify_ms": 10,
+    "first_audio_ms": 10,
+    "model_tool_ms": null,
+    "model_audio_ms": 10,
+    "speech_ms": 10,
+    "total_ms": 10,
+    "attempts": 1
+   }
+  }
+ },
+ {
+  "dir": "out",
+  "msg": {
    "type": "timer.expired",
    "timer_id": 1
   }
@@ -1743,7 +1940,7 @@
   "dir": "in",
   "msg": {
    "type": "timer.ended",
-   "seq": 85,
+   "seq": 96,
    "timer_id": 1,
    "state": "expired"
   }
@@ -1752,7 +1949,7 @@
   "dir": "in",
   "msg": {
    "type": "screen",
-   "seq": 86,
+   "seq": 97,
    "utterance_id": "timer-1",
    "text": "Your rest is up.",
    "status": "reminder"
@@ -1762,7 +1959,7 @@
   "dir": "in",
   "msg": {
    "type": "audio.chunk",
-   "seq": 87,
+   "seq": 98,
    "utterance_id": "timer-1",
    "chunk": 1,
    "sample_rate": 24000,
@@ -1776,7 +1973,7 @@
   "dir": "in",
   "msg": {
    "type": "turn.done",
-   "seq": 88,
+   "seq": 99,
    "utterance_id": "timer-1",
    "outcome": "spoken",
    "reason": "",
@@ -1826,7 +2023,7 @@
   "dir": "in",
   "msg": {
    "type": "state",
-   "seq": 89,
+   "seq": 100,
    "quiet": false,
    "muted": true,
    "effort": "normal"
@@ -1836,7 +2033,7 @@
   "dir": "in",
   "msg": {
    "type": "state",
-   "seq": 90,
+   "seq": 101,
    "quiet": false,
    "muted": false,
    "effort": "normal"
@@ -1846,23 +2043,23 @@
   "dir": "in",
   "msg": {
    "type": "audio.stop",
-   "seq": 91,
-   "utterance_id": "utterance-19"
+   "seq": 102,
+   "utterance_id": "utterance-21"
   }
  },
  {
   "dir": "in",
   "msg": {
    "type": "audio.stop",
-   "seq": 92,
-   "utterance_id": "utterance-19"
+   "seq": 103,
+   "utterance_id": "utterance-21"
   }
  },
  {
   "dir": "in",
   "msg": {
    "type": "session.ended",
-   "seq": 93,
+   "seq": 104,
    "session_id": "session-1"
   }
  }

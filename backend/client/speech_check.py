@@ -42,7 +42,12 @@ def cases():
     start = {"kind": "rest", "seconds": 90, "sentence": sentences.timer(90)}
     sure = {"kind": "confirm", "names": [PRESS], "set": {"exercise": "barbell curl", **one(50, 8), "load_basis": "total"}}
     sure["sentence"] = sentences.confirm(sure["set"])
-    return [(last, True, last["sentence"]),
+    back = {"kind": "set", "names": [PRESS], "must_name": False, "set": {"exercise": PRESS, **one(60, 10)}}
+    back["sentence"] = sentences.read_back(back["set"], False)
+    named = {**back, "must_name": True, "sentence": sentences.read_back(back["set"], True)}
+    return [(back, True, back["sentence"]), (named, True, named["sentence"]), (back, False, "Sixteen pounds per hand, ten reps."), (back, False, "Sixty pounds per hand, twelve reps."),
+            (back, False, "Saved. Sixty pounds per hand, ten reps."), (named, False, "Bench press, sixty pounds per hand, ten reps."), (named, False, back["sentence"]),
+            (last, True, last["sentence"]),
             (last, True, "Last time, you did two sets of incline dumbbell press at sixty pounds, one for eight reps and one for seven."),
             (last, True, "Last time, you lifted sixty pounds for two sets: one for eight reps, and one for seven reps."),
             (last, True, "You did sixty pounds for eight and seven reps last time."),

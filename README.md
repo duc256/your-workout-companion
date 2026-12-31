@@ -2,69 +2,77 @@
 
 **A voice companion for lifting alone. It should feel like calling a friend who also remembers your sets.**
 
-You talk; there is nothing to type. It chats, jokes and listens, notes your sets, answers "what did I lift last time?", runs the rest timer and, if you allow it, remembers things you tell it. It always says that it is an AI, and it is not a coach.
+Solo workouts are lonely, and typing sets into an app between lifts is a nuisance. Here you call and talk. The companion chats, jokes and listens, notes your sets, answers "what did I lift last time?", runs the rest timer and, if you allow it, remembers things you tell it. It says that it is an AI, and it is not a coach.
 
 | Home | A call | Memory | Welcome |
 |---|---|---|---|
 | ![Home screen with the orb](docs/images/home.png) | ![Call with a saved set, a rest timer and a saved memory](docs/images/call-memory.png) | ![Memory page with two switches and a list](docs/images/memory.png) | ![Welcome screen](docs/images/preferences.png) |
 
-*Simulator screenshots with sample data.*
+*iPhone simulator, sample data, an earlier build (2026-12-28). Not photos of a phone.*
 
-## Status
+## Status (2026-12-31)
 
-**Ready to install, once that is possible (2026-12-28).** It is a personal project, not a product.
+A personal project and a working prototype, not a product.
 
 | | |
 |---|---|
-| Works on the PC and in the iPhone simulator | yes |
-| Live tests with the real Gemini voice | passed, with made-up lines only |
-| On a real iPhone | **never yet.** AltServer, the free way to install it from Windows, currently cannot sign in |
-| Real conversations | **not yet.** The free voice service may use what it hears, so a private enough service has to be chosen first |
-
-## What it does
-
-- **Silent logging.** "Save that set" saves it. A new record saves itself. "Actually it was sixty five" corrects it. Plans, stories and other people's lifts are not counted.
-- **Checked answers.** Past sets, records, rest time and memories are looked up, spoken, recognized again on the PC and compared before you hear them. If the voice says anything else, the answer is shown on screen as "Not spoken".
-- **Personal memory, off until you agree.** The app keeps small facts such as "Alex is your coworker". Private things only if you clearly ask. You can see, change and delete everything.
-- **Like a phone call.** Interrupt it, mute yourself, ask it to be quiet, or lose the connection and come back.
+| On an iPhone | Installed without a Mac or a paid developer account. Pairing, calls, saving and correcting sets, naming a new exercise, history after a restart, mute and a short Wi-Fi loss work, with made-up sets and a **silent test voice** |
+| With the real AI voice | Only from the PC, with made-up lines spoken by nobody. The last run passed 30 of 30 checks |
+| Real conversations | **Not yet.** The free voice service may use what it hears, so it never gets real speech. A suitable service costs money, and this project has no budget |
 
 ## How it works
 
-```text
-iPhone app (SwiftUI)                        Backend on the Windows PC (Python, FastAPI)
-  microphone -> on-device recognition          rules and tools -> SQLite (per profile)
-  text  -- WebSocket, pinned TLS, token -->    engine --> voice: mock, or Gemini Live (made-up lines only)
-  plays checked sound  <----------------       held answer -> local recognizer -> fact check -> released or "Not spoken"
+```mermaid
+flowchart LR
+  subgraph phone[iPhone app, SwiftUI]
+    mic[Microphone] --> rec[Speech recognition on the phone]
+    play[Speaker, saved cards, history]
+  end
+  subgraph pc[Own server, Python and FastAPI]
+    rules[Rules: finished set? correction? record?] --> db[(SQLite, per person)]
+    rules --> engine[Call engine]
+    engine --> check[Local recognizer and fact check]
+  end
+  voice[Voice model behind one interface:<br/>silent test voice, or Gemini Live with made-up lines]
+  rec -- "text, pinned TLS, token" --> rules
+  engine <-- "text out, sound and suggestions in" --> voice
+  check -- "checked sound, or shown as Not spoken" --> play
 ```
 
-The main idea: **the voice model may talk and suggest, but the app decides.** What counts as a finished set, a record, a correction or a memory is decided by the app from the user's own words. Your voice is never stored or uploaded as sound, only the recognized text is used.
+The main idea: **the voice model may talk and suggest, but the app decides.**
 
-| Part | Built with |
-|---|---|
-| [ios/](ios/README.md) | SwiftUI, on-device speech recognition, no third-party packages |
-| [backend/](backend/README.md) | Python, FastAPI, WebSockets, SQLite, faster-whisper for checking |
-| Voice | Gemini Live behind a replaceable interface, plus a mock voice for tests |
-| Builds | GitHub Actions with a macOS simulator, started by hand |
+- **Suggestions are not trusted.** The model can propose "log this set". The server looks again at the user's own words: numbers must have been said, and plans, stories, questions and other people's lifts are not sets.
+- **Answers are checked before they are heard.** Facts come from the database. The spoken answer is held back, recognized again on the PC and compared. If a number is wrong, it is shown on the screen as "Not spoken" instead.
+- **Every set is stored once.** Repeated messages and lost connections change nothing. Corrections change the same row, and records are worked out again from the data.
+- **It asks instead of guessing.** "Did you mean 8 reps?", "Per hand or total?", "New exercise, good mornings?" Nothing is used without a clear answer.
+
+## Privacy
+
+- Speech is recognized on the phone. No sound is stored or sent, only the recognized text goes to your own server. Without on-device recognition the app does not listen.
+- The phone accepts only the one certificate it was paired with. Its access token is in the Keychain, and everything belongs to one profile.
+- Personal memory is off until the user agrees. Every memory can be seen, changed and deleted.
+- A data folder for real workouts starts only without any AI service, memory or shown words, and blocks outgoing connections of the server program.
+- Limits: the database is not encrypted by the app, the block covers this program and not the whole PC, and the phone's network traffic has not been measured.
 
 ## Test results
 
 | Check | Result |
 |---|---|
-| Backend tests, mock voice | 218 pass |
-| iPhone simulator | 46 unit tests and 7 touch tests pass |
-| Last live test, two calls | 30 of 30 |
-| Wrong sentences read by a synthetic voice | 45 of 45 refused; 36 of 36 right ones accepted |
-| Time until a checked answer is heard | 3.1 to 5.4 s in the last live test; the 2 s goal is **not** met |
-| Normal chat | usually starts after 1 to 2 s |
+| Server tests, silent test voice | 319 pass. With only the packages below, 5 of them are skipped, because they need the optional package for Gemini |
+| Whole calls played from start to end | 20 of 20, 19 of 19, 23 of 23 and 30 of 30 checks (the last on five different dates) |
+| Wrong sentences read by a synthetic voice | 50 of 50 refused; 38 of 38 right ones accepted |
+| App on the simulator | build 8: 46 unit and 7 touch tests pass. Build 9: 53 of 55 unit tests, one failed (fixed since, not built again), one skipped, touch tests not run |
+| Last run with the real AI voice | 30 of 30; checked answers after 3.1 to 5.4 s. The goal of 2 s is **not** met |
+| On the phone, scripted calls with made-up sets | Newest: all 3 sets right, two of them in newly named exercises, and nothing stored twice. In an earlier one, 4 of 4 sets were right, but 11 of 27 lines were recognized with a wrong word and some had to be repeated |
 
-These are small samples, measured on one PC. They say nothing about a real phone.
+Small samples from one person, one PC and one phone.
 
-## Try it (Windows CMD, no account needed)
+## Try it (Windows, no account, no phone)
 
-Needs Python 3.12.
+Needs Python 3.12. From the project folder:
 
 ```bat
-cd /d "%USERPROFILE%\Projects\YourWorkoutCompanion\backend"
+cd backend
 python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
 .venv\Scripts\python -m client.demo
@@ -72,30 +80,15 @@ python -m venv .venv
 .venv\Scripts\python -m unittest discover -s tests -t .
 ```
 
-The first demo plays one whole call, the second three calls with memory, a restart and a second person. Both use sample data and a **mock voice**: text, not speech. Nothing leaves the PC. Typing to it yourself, the live test and the home network are explained in [backend/README.md](backend/README.md).
-
-## Where data lives
-
-Everything is on this PC, in `backend\data\companion.db`: sets, records, preferences and, only with consent, memories. No audio and no transcript is stored. The phone keeps its access token in the Keychain. A live voice service gets the text of the current call and only the facts an answer needs; in this version those are always made-up lines. To back up, stop the server and copy the `data` folder; a copy also contains memories you delete later.
-
-## If something does not work
-
-| You see | Do |
-|---|---|
-| `BLOCKED: all 4 live connections...` | The app's own daily limit. Wait for the time it names |
-| `the live connection did not open: ...` | The reason follows, for example a wrong key or no network. Do not repeat it more than once |
-| "This phone is not enrolled" | Make a new code: `.venv\Scripts\python -m ywc pair` |
-| "Server certificate does not match" | Compare the fingerprint with the one `ywc certs` printed. Never accept another one |
-| A page or call does not load on the home network | Is `ywc serve` running, on the same network, and allowed in Windows Firewall for private networks? |
+The first demo plays one whole call, the second three calls with memory, a restart and a second person. Both use sample data and the silent test voice, and nothing leaves the PC. The tests take about four minutes. Typing to it yourself, the live test and the home network are explained in [backend/README.md](backend/README.md), the app in [ios/README.md](ios/README.md).
 
 ## Known limits
 
-- English only. The rules that read sets and memories were tested on made-up sentences and will miss some real ones.
-- Normal chat is played while it arrives, so a wrong claim there can only be cut off after it starts.
-- With Gemini, chat gets slower after a memory was spoken, and deleting that memory needs a new call.
-- Bluetooth, the locked screen, the real microphone and VoiceOver have not been tried on a phone.
-
-**Next:** an official AltServer fix, then the [device checklist](docs/device-checklist.md). Unofficial installers are ruled out. Real conversations need an approved voice service, whatever happens with the installation.
+- English only. Sentences are understood with word rules that were tested on made-up lines and will miss some real ones.
+- Gym words are the weak spot of recognition on the phone. A trained word list for it is in build 9; how much it helps is not measured yet.
+- Not tried on a phone yet: sound, Bluetooth, the locked screen, interruptions and VoiceOver.
+- Normal chat plays while it arrives, so a wrong claim there can only be cut off after it starts.
+- A free installation stops after 7 days unless it is refreshed; refreshing is not proven here.
 
 ## Read more
 
@@ -103,7 +96,6 @@ Everything is on this PC, in `backend\data\companion.db`: sets, records, prefere
 |---|---|
 | [docs/data-rules.md](docs/data-rules.md) | What counts as a set, a record or a correction, and what is saved when |
 | [docs/memory.md](docs/memory.md) | What the companion may remember, and how it is checked |
-| [docs/protocol.md](docs/protocol.md) | Messages between phone and backend |
-| [docs/device-checklist.md](docs/device-checklist.md) | What still has to be tried on a phone |
+| [docs/protocol.md](docs/protocol.md) | Messages between phone and server |
 
 Designed, directed and tested by one person, with AI tools used for planning and for writing the code.

@@ -33,6 +33,17 @@ struct PlaybackQueue {
     mutating func stop(_ utteranceID: String) -> [Item] {
         stopped.insert(utteranceID)
         items.removeAll { $0.utteranceID == utteranceID }
+        return renumber()
+    }
+
+    /// Another app took the sound: what was waiting is old news afterwards, and so is the rest of those replies.
+    mutating func stopAll() {
+        stopped.formUnion(items.map(\.utteranceID))
+        items = []
+    }
+
+    /// The player was flushed by a new route, for example Bluetooth: the same audio must be scheduled again.
+    mutating func renumber() -> [Item] {
         var renumbered: [Item] = []
         for item in items {
             nextID += 1  // a new id, so the flushed buffer's late completion cannot remove it

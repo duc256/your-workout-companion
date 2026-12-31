@@ -37,6 +37,8 @@ _ASKS = re.compile(r"\b(?:was|is) (?:it|that)\b|\bdid you\b|\b(?:right|correct)\
 
 
 def _stem(word):
+    if word in ("inclined", "declined"):  # how the recognizer often writes "incline"
+        return word[:-1]
     return word[:-1] if len(word) > 3 and word.endswith("s") else word
 
 
@@ -394,7 +396,22 @@ def _confirm(heard, fact):
     _basis_fits(facts, [item])
 
 
-_CHECKS = {"history": _history, "record": _record, "rest": _rest, "confirm": _confirm}
+def _stated(heard, fact):
+    """A set read back: these figures, stated, and not a word about saving or records."""
+    item = fact["set"]
+    if heard.strip().endswith("?") or rules.talks_of_saving(heard):
+        raise _Unclear("it asks, or it says more than the set")
+    facts = [f for c in _read(heard, item["exercise"], fact["names"], set(), must_name=fact["must_name"]) if c for f in c]
+    if {k for k, _ in facts} - {"weight", "reps", "per_hand", "total"}:
+        raise _Unclear("something other than the set is stated")
+    wanted = [("weight", (item["weight"], item["unit"]))] if item["weight"] is not None else []
+    wanted += [("reps", item["reps"])] if item["reps"] else []
+    if sorted((f for f in facts if f[0] in ("weight", "reps")), key=lambda f: f[0]) != sorted(wanted, key=lambda f: f[0]):
+        raise _Unclear("the figures are different")
+    _basis_fits(facts, [item], fact["sentence"])
+
+
+_CHECKS = {"history": _history, "record": _record, "rest": _rest, "confirm": _confirm, "set": _stated}
 
 
 def check(heard, facts):
