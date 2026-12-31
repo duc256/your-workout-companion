@@ -1,6 +1,6 @@
 # iOS client
 
-SwiftUI client for the backend in `backend/`. No third-party packages, iOS 17.4 or later. Written on Windows, compiled and tested on a cloud Mac and simulator, first used on an iPhone on 2026-12-31. Last build: run 9, with a package for installing; 53 of 55 unit tests passed, 1 failed (fixed since, not built), 1 skipped; the touch tests did not run. Changed since and **not compiled**: the pause rule, a few more gym sentences and the shown reason when gym words are off. Last fully passed build: run 8, 46 unit and 7 touch tests.
+SwiftUI client for the backend in `backend/`. No third-party packages, iOS 17.4 or later. Written on Windows, compiled and tested on a cloud Mac and simulator, first used on an iPhone on 2026-12-31. Last build: run 10 (2026-12-31), with a package for installing: 54 of 55 unit tests pass, 1 skipped (the simulator cannot build the gym word list), 8 of 8 touch tests pass.
 
 ## Local checks (Windows CMD, from the repository root)
 
@@ -33,5 +33,5 @@ The first three record real server messages (mock voice) as test fixtures, check
 
 Which voices are female is not known to the server.
 
-## Needs a real phone
-Done on one iPhone with build 9 and offline test voices, confirmed by the owner (2026-12-31): signing and launch, on-device recognition, pinning and a refused wrong certificate, speaker, echo, interruptions, mute, Bluetooth, lock screen, rest notifications, reconnect, VoiceOver, largest text, Reduce Motion. Open: the 7-day refresh, a live voice, real workouts, gym noise.
+## On a real phone
+Done on one iPhone with build 9 and offline test voices, confirmed by the owner (2026-12-31): signing and launch, on-device recognition, pinning and a refused wrong certificate, speaker, echo, interruptions, mute, Bluetooth, lock screen, rest notifications, reconnect, VoiceOver, largest text, Reduce Motion. With build 10 the correction, history after a restart, sound with interrupting and the locked screen passed again. Not tried: a live voice, a real workout, long calls, gym noise.

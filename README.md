@@ -8,11 +8,11 @@ Solo workouts are lonely, and typing sets into an app between lifts is a nuisanc
 |---|---|---|---|
 | ![Home screen with the orb](docs/images/home.png) | ![Call with a saved set, a rest timer and a saved memory](docs/images/call-memory.png) | ![Memory page with two switches and a list](docs/images/memory.png) | ![Welcome screen](docs/images/preferences.png) |
 
-*iPhone simulator, sample data, an earlier build (2026-12-28). Not photos of a phone.*
+*iPhone simulator, sample data, build 10 (2026-12-31). Not photos of a phone.*
 
 ## Status (2026-12-31)
 
-A built and installed native iPhone prototype. Not a production release, and not in the App Store.
+A built and installed native iPhone prototype, frozen at build 10. Not a production release, and not in the App Store. **It has not been used in a real workout;** that test was put off, not passed.
 
 | | |
 |---|---|
@@ -62,11 +62,12 @@ The main idea: **the voice model may talk and suggest, but the app decides.**
 | Server tests, silent test voice | 319 pass here. In a fresh copy with only the packages below: 314 pass, 5 are skipped, because they need the optional package for Gemini |
 | Whole calls played from start to end | 20 of 20, 19 of 19, 23 of 23 and 30 of 30 checks (the last on five different dates) |
 | Wrong sentences read by a synthetic voice | 50 of 50 refused; 38 of 38 right ones accepted |
-| App on the simulator | build 8: 46 unit and 7 touch tests pass. Build 9: 53 of 55 unit tests, one failed (fixed since, not built again), one skipped, touch tests not run |
+| App on the simulator | build 10: 54 of 55 unit tests pass, one is skipped (the simulator cannot build the gym word list, the phone can); 8 of 8 touch tests pass |
 | Last run with the real AI voice | 30 of 30; checked answers after 3.1 to 5.4 s. The goal of 2 s is **not** met |
 | On the phone, sound and calls (build 9) | 14 of 14 steps pass: speaker, interrupting, echo, short echoes, mute, quiet, Bluetooth and switching it, locked screen with talk and rest timer, Siri or alarm in between, Wi-Fi loss, timer after a restart, ending the call |
 | On the phone, safety and access (build 9) | 3 of 3 pass: a wrong certificate is refused, missing speech permission is handled, VoiceOver with largest text and Reduce Motion |
-| On the phone, scripted calls with made-up sets | Newest: all 3 sets right, two of them in newly named exercises, and nothing stored twice. In an earlier one, 4 of 4 sets were right, but 11 of 27 lines were recognized with a wrong word and some had to be repeated |
+| On the phone, repeated with build 10 | A set said with a pause arrives in one piece; correcting a weight, history after a restart, sound with interrupting, and the locked screen pass |
+| On the phone, scripted calls with made-up sets | In one call 4 of 4 sets were right, but 11 of 27 lines were recognized with a wrong word and some had to be repeated. In a later one all 3 sets were right. With build 9, 9 reps were once stored as 49, probably because "for 9" was heard as "49"; the same kind of line was right once with build 10 |
 
 The phone results are what the owner saw and confirmed on one iPhone on 2026-12-31. They are not automated tests, and the voice was an offline recording made on the PC, not a live AI conversation. All samples are small: one person, one PC, one phone.
 
@@ -88,10 +89,12 @@ The first demo plays one whole call, the second three calls with memory, a resta
 ## Known limits
 
 - English only. Sentences are understood with word rules that were tested on made-up lines and will miss some real ones.
-- Gym words are the weak spot of recognition on the phone. A word list trained on the phone is active in build 9; how much it helps was not measured.
-- Not tried on a phone: a live AI voice, a real workout, and the noise of a gym.
+- Gym words are the weak spot of recognition on the phone. A word list trained on the phone is active; how much it helps was not measured. A misheard number can be stored, because the first set of an exercise saves itself as a record. Saying "Actually it was 9 reps" corrects it.
+- Not tried on a phone: a live AI voice, a real workout, long calls, and the noise of a gym.
+- Sets with a time or a distance cannot be stored, and a set of an earlier call cannot be corrected by voice.
+- An answer given while the companion is still speaking can be taken for an echo and must be repeated.
 - Normal chat plays while it arrives, so a wrong claim there can only be cut off after it starts.
-- A free installation stops after 7 days unless it is refreshed. Refreshing is not solved yet.
+- A free installation stops after 7 days unless it is refreshed. AltStore lists the app, so it can be refreshed there; that this works week after week is not shown. A new installation may need a new pairing; the sets stay on the PC.
 
 ## Read more
 
